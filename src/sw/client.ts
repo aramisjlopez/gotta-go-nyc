@@ -28,7 +28,7 @@ export function onUpdate(listener: Listener): () => void {
 }
 
 function announce(worker: ServiceWorker): void {
-  ready = () => worker.postMessage({ type: 'use-new-version' });
+  ready = () => worker.postMessage({ type: 'SKIP_WAITING' });
   for (const listener of listeners) listener(ready);
 }
 
