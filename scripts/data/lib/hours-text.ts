@@ -201,6 +201,7 @@ function readRange(open: Time, close: Time): { span: Span; fixed?: string } | st
     while (from >= 0 && to <= from) to += 720;
   }
   if (from < 0 || to < 0) return { span: [from, to] };
+  if (from >= DAY) return 'It opens after midnight? Use the time on the clock.';
   // "10:00 pm - 6:00 pm" would be twenty hours. It is always a slip for "10:00 am".
   if (open.half === 'pm' && close.half === 'pm' && from > to && from - 720 < to) {
     return { span: [from - 720, to], fixed: 'PM written for AM' };
