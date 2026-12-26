@@ -15,30 +15,30 @@ connection, and never heat up a phone.
 So there is never a blank screen. If the full map can't start, or its tiles don't come, or the graphics chip gives up,
 the simple one is still there with the same pins and the same place chosen, and the full one comes back when it can.
 
-| File         | What it does                                                                          |
-| ------------ | ------------------------------------------------------------------------------------- |
-| `index.ts`   | The handle the app uses. Decides which map is on screen.                               |
-| `config.ts`  | Tile source, credits, zoom limits, tilt, flight times, how pins are grouped.           |
-| `palette.ts` | Every color, day and night.                                                           |
-| `style.ts`   | The layers of the full map, built from the palette.                                    |
-| `pins.ts`    | The pins and other marks, drawn in code from the shape of the brand mark.              |
-| `names.ts`   | Boroughs, neighborhoods, landmarks, stations, rivers and bays.                         |
-| `camera.ts`  | The arithmetic: tilt, city limits, where to stand to see a place beside the sheet.     |
-| `pace.ts`    | Watches frame times and gives things up on a slow device.                              |
-| `gl.ts`      | The full map: MapLibre, taps, pins, tiles that fail.                                   |
-| `lite.ts`    | The simple map.                                                                        |
+| File         | What it does                                                                       |
+| ------------ | ---------------------------------------------------------------------------------- |
+| `index.ts`   | The handle the app uses. Decides which map is on screen.                           |
+| `config.ts`  | Tile source, credits, zoom limits, tilt, flight times, how pins are grouped.       |
+| `palette.ts` | Every color, day and night.                                                        |
+| `style.ts`   | The layers of the full map, built from the palette.                                |
+| `pins.ts`    | The pins and other marks, drawn in code from the shape of the brand mark.          |
+| `names.ts`   | Boroughs, neighborhoods, landmarks, stations, rivers and bays.                     |
+| `camera.ts`  | The arithmetic: tilt, city limits, where to stand to see a place beside the sheet. |
+| `pace.ts`    | Watches frame times and gives things up on a slow device.                          |
+| `gl.ts`      | The full map: MapLibre, taps, pins, tiles that fail.                               |
+| `lite.ts`    | The simple map.                                                                    |
 
 The element you hand to `createMap` has to be positioned (`relative`, `absolute` or `fixed`): the map fills it.
 
 ## Modes
 
-| Mode   | What you get                                                                                   |
-| ------ | ---------------------------------------------------------------------------------------------- |
+| Mode   | What you get                                                                                       |
+| ------ | -------------------------------------------------------------------------------------------------- |
 | `auto` | The full map, stepping down by itself on a slow device. Simple if data is saved or the line is 2G. |
-| `3d`   | The full map, always at its best.                                                              |
-| `flat` | Streets from straight above, no buildings.                                                     |
-| `lite` | The simple map. Nothing is asked from the tile server.                                         |
-| `off`  | No map at all.                                                                                 |
+| `3d`   | The full map, always at its best.                                                                  |
+| `flat` | Streets from straight above, no buildings.                                                         |
+| `lite` | The simple map. Nothing is asked from the tile server.                                             |
+| `off`  | No map at all.                                                                                     |
 
 `?map=lite` in the address (or any other mode) wins over `auto`. A browser driven by a test (`navigator.webdriver`) gets
 the simple map in `auto`, so tests never need the network. Use `?map=3d` to test the full one.
@@ -50,14 +50,14 @@ the simple map in `auto`, so tests never need the network. Use `?map=3d` to test
 
 The pin is the brand mark: a roll of toilet paper that is also a map pin. Its state is in its shape as well as its color.
 
-| Pin                                     | Meaning                 |
-| --------------------------------------- | ----------------------- |
-| Black with a full yellow ring           | Open now                |
-| Black, a quarter of the ring, in orange | Closes soon             |
-| Black, the ring in four pieces          | Probably open           |
-| Gray outline, hollow                    | Closed                  |
-| Gray, small                             | Hours not known         |
-| Large and yellow, name beside it        | The one that is chosen  |
+| Pin                                     | Meaning                   |
+| --------------------------------------- | ------------------------- |
+| Black with a full yellow ring           | Open now                  |
+| Black, a quarter of the ring, in orange | Closes soon               |
+| Black, the ring in four pieces          | Probably open             |
+| Gray outline, hollow                    | Closed                    |
+| Gray, small                             | Hours not known           |
+| Large and yellow, name beside it        | The one that is chosen    |
 | Circle with a number                    | That many, close together |
 
 A chosen place that is closed is large but white and gray. Yellow always means you can go.
@@ -88,18 +88,18 @@ in code, so there are no font or icon files to fetch.
 
 Measured on 25 December 2026 on a laptop's built-in graphics (AMD Radeon 780M).
 
-| What                                         | Budget         | Measured                    |
-| -------------------------------------------- | -------------- | --------------------------- |
-| Frames drawn while nothing moves             | 0              | 0, also with the person's dot on screen |
-| Phone, 390 x 844 at 2x, panning over Midtown | under 20 ms    | 16.6 ms, 95% under 18.7 ms  |
-| Laptop, 1280 x 800, panning over Midtown     | under 20 ms    | 16.7 ms, 95% under 20.3 ms  |
-| First full picture after `createMap`         | under 2 s      | about 1 s                   |
-| Simple map, code                             | under 12 KB    | 9 KB                        |
-| Full map, our code                           | under 12 KB    | 8.4 KB                      |
-| MapLibre and its worker                      | under 420 KB   | 406 KB                      |
-| Shore, parks and names                       | under 80 KB    | 69 KB                       |
-| Tiles: first picture                         | under 0.5 MB   | 0.23 MB                     |
-| Tiles: find, choose and look around          | under 1.5 MB   | 1.3 MB                      |
+| What                                         | Budget       | Measured                                |
+| -------------------------------------------- | ------------ | --------------------------------------- |
+| Frames drawn while nothing moves             | 0            | 0, also with the person's dot on screen |
+| Phone, 390 x 844 at 2x, panning over Midtown | under 20 ms  | 16.6 ms, 95% under 18.7 ms              |
+| Laptop, 1280 x 800, panning over Midtown     | under 20 ms  | 16.7 ms, 95% under 20.3 ms              |
+| First full picture after `createMap`         | under 2 s    | about 1 s                               |
+| Simple map, code                             | under 12 KB  | 9 KB                                    |
+| Full map, our code                           | under 12 KB  | 8.4 KB                                  |
+| MapLibre and its worker                      | under 420 KB | 406 KB                                  |
+| Shore, parks and names                       | under 80 KB  | 69 KB                                   |
+| Tiles: first picture                         | under 0.5 MB | 0.23 MB                                 |
+| Tiles: find, choose and look around          | under 1.5 MB | 1.3 MB                                  |
 
 File sizes are from a production build, compressed (gzip). 16.7 ms is one frame at 60 a second, the most this screen
 shows.
