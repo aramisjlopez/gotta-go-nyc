@@ -7,7 +7,7 @@
 import { nearPath, placePath, slug } from '../../src/lib/links.ts';
 import { walkBetween } from '../../src/lib/rank.ts';
 import type { Borough, LatLon, Place, PlacesFile, Week } from '../../src/lib/types.ts';
-import { type Html, html, jsonLd } from './html.ts';
+import { Html, html, jsonLd } from './html.ts';
 import * as words from './words.ts';
 
 export const SITE = 'https://gottagonyc.pages.dev';
@@ -85,9 +85,12 @@ export function pages(file: PlacesFile, base: string, now = new Date()): Page[] 
 
   // ---- pieces ----------------------------------------------------------------------------------------------------------
 
+  /** A time never breaks over two lines. */
+  const steady = ({ text }: Html) => new Html(text.replace(/(\d) (AM|PM)\b/g, '$1\u00a0$2'));
+
   const frame = (body: Html) => html`<div class="page">
 <header class="page-top"><a href="${base}">${MARK}<span>Gotta Go NYC</span></a></header>
-<main>${body}</main>
+<main>${steady(body)}</main>
 <footer class="page-foot">
 <p><a href="${base}near/">All neighborhoods</a> <a href="${base}add/">Add a bathroom</a> <a href="${base}about/">About</a> <a href="${REPO}">Source and open data</a></p>
 <p>Independent and free. Not run by the City of New York or the MTA.</p>
@@ -112,7 +115,9 @@ export function pages(file: PlacesFile, base: string, now = new Date()): Page[] 
     })),
   });
 
-  const nearest = html`<p><a class="page-go" href="${base}?now">Find the nearest one that is open now</a></p>`;
+  /** Yellow is for the one thing to do next. Where that is something else, this one is quiet. */
+  const nearest = (quiet = false) =>
+    html`<p class="page-next"><a class="page-go${quiet && ' page-go-quiet'}" href="${base}?now">Find the nearest bathroom</a></p>`;
 
   const row = (place: Place, after?: string) => html`<li>
 <a href="${placePath(place.id, base)}">${place.name}</a>
@@ -164,7 +169,7 @@ export function pages(file: PlacesFile, base: string, now = new Date()): Page[] 
     const body = html`${crumbs(trail)}
 <h1>${place.name}</h1>
 <p class="page-lead">${isFree(place) ? 'Free public' : 'Public'} bathroom in ${area}. ${words.KIND[place.kind]}.</p>
-${status && html`<p class="page-status"><strong>${status}.</strong>${newest && ` As of ${words.date(newest)}.`}</p>`}
+${status && html`<p class="page-status"><strong>${status}.</strong>${newest && ` As of ${words.date(newest)}.`}</p>${nearest()}`}
 ${
   !gone &&
   html`<section class="page-sign" aria-label="How to get in">
@@ -172,7 +177,7 @@ ${
 ${place.accessNote && html`<p>${place.accessNote}</p>`}
 ${place.find && html`<p>${place.find}</p>`}
 ${place.address && html`<p>${place.address}</p>`}
-<p><a class="page-go" href="https://www.google.com/maps/dir/?api=1&destination=${spot}&travelmode=walking">Directions</a> <a href="https://maps.apple.com/?daddr=${spot}&dirflg=w">Apple Maps</a></p>
+<p><a class="${!status && 'page-go'}" href="https://www.google.com/maps/dir/?api=1&destination=${spot}&travelmode=walking">Directions</a> <a href="https://maps.apple.com/?daddr=${spot}&dirflg=w">Apple Maps</a></p>
 </section>
 <section><h2>Hours</h2>
 ${place.hours ? words.hoursBlocks(place.hours, today).map(({ title, rows }) => html`${title && html`<h3>${title}</h3>`}<table>${rows.map(({ days, text }) => html`<tr><th scope="row">${days}</th><td>${text}</td></tr>`)}</table>`) : html`<p>Not published.</p>`}
@@ -189,7 +194,7 @@ ${
 }
 <section><h2>${gone ? 'The nearest ones now' : 'If this one is closed'}</h2>
 <ul class="page-list">${others(place).map(({ other, walk }) => row(other, `About ${words.plural(walk.minutes, 'minute')} on foot`))}</ul>
-${nearest}
+${!status && nearest(true)}
 </section>
 <section><h2>How we know</h2>
 <ul>${place.sources.map(({ id, url: link, checked }) => html`<li>${link ? html`<a href="${link}" rel="nofollow">${words.SOURCE[id] ?? id}</a>` : (words.SOURCE[id] ?? id)}, checked ${words.date(checked)}</li>`)}</ul>
@@ -255,7 +260,7 @@ ${place.url && html`<p><a href="${place.url}" rel="nofollow">The place's own pag
       body: frame(html`${crumbs(trail)}
 <h1>Free bathrooms in ${where}</h1>
 <p class="page-lead">${howMany(list)}</p>
-${nearest}
+${nearest()}
 ${group.map((hood) => html`${many && html`<h2>${hood.name}, ${inThe(hood.borough)}</h2>`}<ul class="page-list">${hood.places.map((place) => row(place))}</ul>`)}`),
       extra: html`${jsonLd(listData(`Free public bathrooms in ${where}`, list, url(path)))}${jsonLd(crumbData(trail, url(path)))}`,
       updated: latest(list),
@@ -280,7 +285,7 @@ ${group.map((hood) => html`${many && html`<h2>${hood.name}, ${inThe(hood.borough
       body: frame(html`${crumbs(trail)}
 <h1>Free bathrooms in ${inThe(borough)}</h1>
 <p class="page-lead">${howMany(list)}</p>
-${nearest}
+${nearest()}
 ${hoodLinks(borough)}
 ${rest.length > 0 && html`<ul class="page-list">${rest.map((place) => row(place))}</ul>`}`),
       extra: html`${jsonLd(crumbData(trail, url(path)))}`,
@@ -297,7 +302,7 @@ ${rest.length > 0 && html`<ul class="page-list">${rest.map((place) => row(place)
       description: `${words.plural(listed.length, 'free bathroom')} in the five boroughs, sorted by neighborhood. Hours, how to get in, step-free access and changing tables. No purchase needed.`,
       body: frame(html`<h1>Free bathrooms in New York City</h1>
 <p class="page-lead">${howMany(listed)}</p>
-${nearest}
+${nearest()}
 ${BOROUGHS.map((borough) => {
   const count = places.filter((place) => place.borough === borough).length;
   return (
@@ -335,10 +340,11 @@ ${BOROUGHS.map((borough) => {
     body: frame(html`<h1>About</h1>
 <p class="page-lead">Gotta Go NYC finds the nearest bathroom in New York City that anyone can use without buying anything.</p>
 <h2>Where the list comes from</h2>
-<p>The city, the MTA and the three library systems, read every day, and people who add or correct a place. Every page here says which, and when it was last checked.</p>
+<p>From these public lists, and from people who add or correct a place. Every bathroom has a page that says which, and when it was last checked.</p>
 <ul>${file.sources.map(({ name, url: link, updated }) => html`<li><a href="${link}" rel="nofollow">${name}</a>, updated ${words.date(updated)}</li>`)}</ul>
 <h2>Your location</h2>
 <p>It stays on your phone. There is no sign-in, there are no cookies and no ads.</p>
+<p>When you search for an address, the words go to the city's own address search. The map comes from OpenFreeMap, which can tell which part of the city it is asked for, as any map can.</p>
 <h2>Free to use, free to improve</h2>
 <p>The code and the list are open. <a href="${REPO}">See them on GitHub</a>, or <a href="${base}data/places.json">take the data</a>.</p>
 <p>This is an independent project. It is not run by the City of New York or the MTA.</p>`),
@@ -350,7 +356,7 @@ ${BOROUGHS.map((borough) => {
     description: 'This page is not here, but the nearest free bathroom is one tap away.',
     body: frame(html`<h1>This page is not here</h1>
 <p class="page-lead">The place may have moved or closed. The nearest free bathroom is one tap away.</p>
-${nearest}
+${nearest()}
 <ul class="page-columns">${BOROUGHS.map((borough) => html`<li><a href="${nearPath(borough, base)}">${inThe(borough).replace(/^t/, 'T')}</a></li>`)}</ul>`),
     hidden: true,
   });

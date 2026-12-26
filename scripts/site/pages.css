@@ -70,6 +70,7 @@ html:has(.page) #app {
 .page .page-crumbs ol {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -135,6 +136,16 @@ html:has(.page) #app {
 
 .page a.page-go:active {
   background: var(--go-press);
+}
+
+.page a.page-go-quiet,
+.page a.page-go-quiet:active {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.page .page-next {
+  margin: var(--s5) 0;
 }
 
 .page table,

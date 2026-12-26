@@ -1,0 +1,61 @@
+# Reads the city's lists again every day and commits the result when it is news. When the checks refuse the result, the
+# old list stays and one issue asks a person to look. Also runs when a place or a correction is merged.
+name: Refresh the list
+
+on:
+  schedule:
+    # 4:17 in the morning in New York, 5:17 in summer. Not on the hour, when GitHub is busy.
+    - cron: "17 9 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "data/spots/**"
+      - "data/fixes/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Read the sources again
+    if: github.repository == 'aramisjlopez/gotta-go-nyc' || vars.PUBLISH == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      committed: ${{ steps.refresh.outputs.committed }}
+    steps:
+      # The token stays in the checkout, because this job pushes one commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 20
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - id: refresh
+        run: node scripts/repo/refresh.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    name: Publish
+    needs: refresh
+    if: needs.refresh.outputs.committed == 'yes'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

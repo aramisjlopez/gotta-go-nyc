@@ -2,16 +2,15 @@
  * `npm run preview`: the built site on your machine, the way Cloudflare Pages serves it. Same security headers, same clean
  * addresses, same 404 page, and a reports API that forgets everything when you stop.
  *
- *   node scripts/site/serve.ts [--port 4173] [--host 127.0.0.1]
+ *   node scripts/site/serve.ts [--port 4173] [--host 127.0.0.1] [--dir dist]
  */
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
 import { answer } from './api.ts';
 
-const dist = fileURLToPath(new URL('../../dist', import.meta.url));
 const base = process.env.BASE_PATH ?? '/';
 const flag = (name: string, fallback: string) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -19,6 +18,7 @@ const flag = (name: string, fallback: string) => {
 };
 const port = Number(flag('port', process.env.PORT ?? '4173'));
 const host = flag('host', '127.0.0.1');
+const dist = resolve(flag('dir', fileURLToPath(new URL('../../dist', import.meta.url))));
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',

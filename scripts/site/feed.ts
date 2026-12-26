@@ -130,6 +130,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   write('places.csv', csv(file));
   write('version.json', JSON.stringify({ generated: file.generated, places: file.places.length }));
   write('index.html', landing(file));
-  write('.nojekyll', '');
   console.log(`${file.places.length} places in ${folder}`);
 }

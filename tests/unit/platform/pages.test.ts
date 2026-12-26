@@ -55,12 +55,29 @@ describe('pages', () => {
 
   it('says what does not go stale: the weekly hours and how to get in', () => {
     expect(text('place/bryant-park')).toContain('Every day');
-    expect(text('place/bryant-park')).toContain('8 AM to 10 PM');
+    expect(text('place/bryant-park')).toContain('8\u00a0AM to 10\u00a0PM');
     expect(text('place/bryant-park')).toContain('Walk in. Nothing to buy.');
     expect(text('place/bryant-park')).toContain('checked November 4, 2026');
     expect(text('place/shut')).toContain('<strong>Closed for repairs.</strong> As of November 4, 2026.');
-    // "Find the nearest one that is open now" is a link, and the only place where "now" may stand on a page made last night.
-    expect(text('place/bryant-park').replace('that is open now</a>', '')).not.toMatch(/open now|closes in|closed now/i);
+    expect(text('place/bryant-park')).not.toMatch(/open now|closes in|closed now/i);
+  });
+
+  it('has one yellow button, and it never leads to a closed door', () => {
+    const yellow = (path: string) =>
+      [...text(path).matchAll(/class="page-go" href="([^"]+)"/g)].map((match) => match[1]);
+    expect(yellow('place/bryant-park')).toEqual([expect.stringContaining('destination=40.7536,-73.9832')]);
+    expect(yellow('place/shut')).toEqual(['/?now']);
+    expect(yellow('near/midtown')).toEqual(['/?now']);
+  });
+
+  it('does not call a bathroom behind the turnstiles free', () => {
+    const fare = pages(placesFile(FILE.generated, [place('platform', { access: 'fare', kind: 'transit' })]), '/');
+    const page = fare.find(({ path }) => path === 'place/platform');
+    expect(`${page?.title} ${page?.body.text}`).not.toMatch(/free public/i);
+    expect(page?.extra?.text).toContain('"isAccessibleForFree":false');
+    expect(fare.find(({ path }) => path === 'near/midtown')?.body.text).toContain(
+      'One is inside the subway turnstiles.',
+    );
   });
 
   it('never sends anyone to a closed one from another page', () => {
