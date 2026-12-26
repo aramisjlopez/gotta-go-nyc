@@ -39,8 +39,10 @@ const M_LON = 84_400;
 const FIRST = 35;
 const BACKSLASH = 92;
 const LETTERS = 91;
-export function* numbers(text: string, signed = false): Generator<number> {
+export function numbers(text: string, signed = false): Int32Array {
+  const list = new Int32Array(text.length);
   let at = 0;
+  let found = 0;
   const next = () => {
     const code = text.charCodeAt(at++);
     return code - FIRST - (code > BACKSLASH ? 1 : 0);
@@ -49,8 +51,9 @@ export function* numbers(text: string, signed = false): Generator<number> {
     let value = next();
     if (value === 90) value = 990 + (next() * LETTERS + next()) * LETTERS + next();
     else if (value >= 80) value = 80 + (value - 80) * LETTERS + next();
-    yield signed ? (value >> 1) ^ -(value & 1) : value;
+    list[found++] = signed ? (value >> 1) ^ -(value & 1) : value;
   }
+  return list.subarray(0, found);
 }
 
 interface Net {
@@ -135,23 +138,25 @@ export function setStreets(file: StreetsFile | null): void {
     }
   }
 
-  const a: number[] = [];
-  const b: number[] = [];
+  const links = numbers(file.links);
+  const m = links.length - n;
+  const a = new Uint32Array(m);
+  const b = new Uint32Array(m);
+  const length = new Float32Array(m);
   let corner = 0;
-  for (const back of numbers(file.links)) {
+  let found = 0;
+  for (const back of links) {
     if (back === 0) corner++;
     else {
-      a.push(corner - back);
-      b.push(corner);
+      a[found] = corner - back;
+      b[found++] = corner;
     }
   }
-  const m = a.length;
-  const length = new Float32Array(m);
-  let link = 0;
-  for (const extra of numbers(file.extra)) {
-    const [p, q] = [a[link] as number, b[link] as number];
-    const straight = Math.hypot((x[p] as number) - (x[q] as number), (y[p] as number) - (y[q] as number));
-    length[link++] = straight + extra * file.unit;
+  const extra = numbers(file.extra);
+  for (let i = 0; i < m; i++) {
+    const dx = (x[a[i] as number] as number) - (x[b[i] as number] as number);
+    const dy = (y[a[i] as number] as number) - (y[b[i] as number] as number);
+    length[i] = Math.sqrt(dx * dx + dy * dy) + (extra[i] as number) * file.unit;
   }
   const marked = (text: string) => {
     const marks = new Uint8Array(m);
@@ -165,22 +170,22 @@ export function setStreets(file: StreetsFile | null): void {
   const wet = marked(file.water);
 
   const first = new Uint32Array(n + 1);
-  for (const end of [...a, ...b]) count(first, end + 1);
+  for (const end of a) count(first, end + 1);
+  for (const end of b) count(first, end + 1);
   addUp(first);
   const fill = first.slice();
   const to = new Uint32Array(2 * m);
   const meters = new Float32Array(2 * m);
   const water = new Uint8Array(2 * m);
+  const add = (from: number, other: number, i: number) => {
+    const k = count(fill, from);
+    to[k] = other;
+    meters[k] = length[i] as number;
+    water[k] = wet[i] as number;
+  };
   for (let i = 0; i < m; i++) {
-    for (const [from, other] of [
-      [a[i], b[i]],
-      [b[i], a[i]],
-    ] as [number, number][]) {
-      const k = count(fill, from);
-      to[k] = other;
-      meters[k] = length[i] as number;
-      water[k] = wet[i] as number;
-    }
+    add(a[i] as number, b[i] as number, i);
+    add(b[i] as number, a[i] as number, i);
   }
 
   let wide = 1;
@@ -193,14 +198,14 @@ export function setStreets(file: StreetsFile | null): void {
   const cells = new Uint32Array(wide * high + 1);
   const pass = (visit: (cell: number, link: number) => void) => {
     for (let i = 0; i < m; i++) {
-      const [ax, ay] = [x[a[i] as number] as number, y[a[i] as number] as number];
-      const [bx, by] = [x[b[i] as number] as number, y[b[i] as number] as number];
-      const steps = Math.ceil(Math.hypot(bx - ax, by - ay) / (CELL / 2)) || 1;
+      const ax = x[a[i] as number] as number;
+      const ay = y[a[i] as number] as number;
+      const dx = (x[b[i] as number] as number) - ax;
+      const dy = (y[b[i] as number] as number) - ay;
+      const steps = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / (CELL / 2)) || 1;
       let last = -1;
       for (let s = 0; s <= steps; s++) {
-        const column = Math.floor((ax + ((bx - ax) * s) / steps) / CELL);
-        const row = Math.floor((ay + ((by - ay) * s) / steps) / CELL);
-        const cell = row * wide + column;
+        const cell = Math.floor((ay + (dy * s) / steps) / CELL) * wide + Math.floor((ax + (dx * s) / steps) / CELL);
         if (cell !== last) visit(cell, i);
         last = cell;
       }
@@ -229,8 +234,8 @@ export function setStreets(file: StreetsFile | null): void {
     inCell,
     wide,
     high,
-    a: Uint32Array.from(a),
-    b: Uint32Array.from(b),
+    a,
+    b,
     length,
     above: marked(file.above),
   };
@@ -267,7 +272,9 @@ function touch(net: Net, at: LatLon): Touch | null {
           const dy = (y[b[link] as number] as number) - ay;
           const square = dx * dx + dy * dy || 1;
           const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / square));
-          const off = Math.hypot(ax + t * dx - px, ay + t * dy - py);
+          const east = ax + t * dx - px;
+          const north = ay + t * dy - py;
+          const off = Math.sqrt(east * east + north * north);
           const counts = off + (above[link] ? DECK : 0);
           if (counts < near) {
             near = counts;

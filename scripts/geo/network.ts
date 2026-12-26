@@ -2,9 +2,9 @@ import { downloadJson } from './fetch.ts';
 import { type Collection, M_LAT, M_LON } from './shapes.ts';
 
 /**
- * The city's streets as something you can walk through: corners, and the stretches between them. From NYC Open Data's
- * street centerlines (`inkn-q76z`), without highways, ramps, ferry routes and anything else closed to walkers. The
- * footpaths on the bridges are in there, each under its own name.
+ * The city as something you can walk through: corners, and the stretches between them. Streets, stairs and the footpaths
+ * on the bridges come from NYC Open Data's street centerlines (`inkn-q76z`), without highways, ramps, ferry routes and
+ * anything else closed to walkers. Paths through parks and campuses come from OpenStreetMap, which knows many more.
  */
 
 interface Street {
@@ -144,38 +144,58 @@ export function piecesOf({ x, stretches }: Streets) {
   return { piece, size: (corner: number) => size.get(piece[corner] as number) as number };
 }
 
-/** How far the end of a footpath may stop short of the street it leads to. */
+/** Meters. How far the end of a footpath may stop short of the street it leads to. */
 const GAP = 40;
+/** Meters. A path this close to the middle of the street can be entered from it. */
+const BESIDE = 16;
+
+/** Cuts a stretch in two and returns the corner in between, or the end that is already there. */
+function split(city: Streets, finder: Finder, i: number, along: number): number {
+  const { x, y, stretches } = city;
+  const { a, b, line, meters, name, above } = stretches[i] as Stretch;
+  if (along < 6) return a;
+  if (along > meters - 6) return b;
+  let run = 0;
+  for (let k = 2; ; k += 2) {
+    const [ax, ay, bx, by] = [line[k - 2], line[k - 1], line[k], line[k + 1]] as [number, number, number, number];
+    const length = Math.hypot(bx - ax, by - ay);
+    if (run + length < along) {
+      run += length;
+      continue;
+    }
+    const t = (along - run) / length;
+    const middle = x.push(ax + t * (bx - ax)) - 1;
+    y.push(ay + t * (by - ay));
+    const at = [x[middle] as number, y[middle] as number];
+    const rest = [...at, ...line.slice(k)];
+    stretches[i] = { a, b: middle, line: [...line.slice(0, k), ...at], meters: along, name, above };
+    finder.add(stretches.push({ a: middle, b, line: rest, meters: meters - along, name, above }) - 1);
+    return middle;
+  }
+}
+
+/** Joins a corner to the nearest stretch, if there is one within reach. */
+function tie(city: Streets, finder: Finder, corner: number, within: number, skip: (i: number) => boolean): void {
+  const { x, y, stretches } = city;
+  const [cx, cy] = [x[corner] as number, y[corner] as number];
+  const found = finder.nearest(cx, cy, within, (i) => {
+    const { a, b } = stretches[i] as Stretch;
+    return a === corner || b === corner || skip(i);
+  });
+  if (!found) return;
+  const to = split(city, finder, found.i, found.along);
+  if (to === corner) return;
+  const line = [cx, cy, x[to] as number, y[to] as number];
+  finder.add(stretches.push({ a: corner, b: to, line, meters: lengthOf(line), name: null, above: false }) - 1);
+}
 
 /**
  * Many footpaths end a few steps from the street, or at the same spot but on another level, because they were drawn for
  * maps and not for walking. Tie every such loose end to the nearest street.
  */
-function tieLooseEnds(streets: Streets): void {
-  const { x, y, stretches } = streets;
+function tieLooseEnds(city: Streets): void {
+  const { x, stretches } = city;
   const finder = new Finder(stretches);
-  const split = (i: number, along: number): number => {
-    const { a, b, line, meters, name, above } = stretches[i] as Stretch;
-    if (along < 6) return a;
-    if (along > meters - 6) return b;
-    let run = 0;
-    for (let k = 2; ; k += 2) {
-      const [ax, ay, bx, by] = [line[k - 2], line[k - 1], line[k], line[k + 1]] as [number, number, number, number];
-      const length = Math.hypot(bx - ax, by - ay);
-      if (run + length < along) {
-        run += length;
-        continue;
-      }
-      const t = (along - run) / length;
-      const middle = x.push(ax + t * (bx - ax)) - 1;
-      y.push(ay + t * (by - ay));
-      const at = [x[middle] as number, y[middle] as number];
-      const rest = [...at, ...line.slice(k)];
-      stretches[i] = { a, b: middle, line: [...line.slice(0, k), ...at], meters: along, name, above };
-      finder.add(stretches.push({ a: middle, b, line: rest, meters: meters - along, name, above }) - 1);
-      return middle;
-    }
-  };
   const ends = new Uint8Array(x.length);
   const raised = new Uint8Array(x.length);
   for (const { a, b, above } of stretches) {
@@ -185,19 +205,97 @@ function tieLooseEnds(streets: Streets): void {
     }
   }
   const loose = [...ends.keys()].filter((corner) => ends[corner] === 1);
+  // A path that ends under a bridge does not lead onto it.
   for (const corner of loose) {
-    const [cx, cy] = [x[corner] as number, y[corner] as number];
-    const found = finder.nearest(cx, cy, GAP, (i) => {
-      const { a, b, above } = stretches[i] as Stretch;
-      // A path that ends under a bridge does not lead onto it.
-      return a === corner || b === corner || (above && !raised[corner]);
-    });
-    if (!found) continue;
-    const to = split(found.i, found.along);
-    if (to === corner) continue;
-    const line = [cx, cy, x[to] as number, y[to] as number];
-    finder.add(stretches.push({ a: corner, b: to, line, meters: lengthOf(line), name: null, above: false }) - 1);
+    tie(city, finder, corner, GAP, (i) => (stretches[i] as Stretch).above && !raised[corner]);
   }
+}
+
+const OVERPASS = 'https://overpass-api.de/api/interpreter';
+/** South, west, north, east. Small enough to ask for one at a time. */
+const QUARTERS = [
+  '40.49,-74.26,40.65,-74.03',
+  '40.55,-74.05,40.70,-73.92',
+  '40.55,-73.92,40.70,-73.70',
+  '40.70,-74.03,40.78,-73.92',
+  '40.70,-73.92,40.80,-73.70',
+  '40.78,-74.00,40.92,-73.90',
+  '40.80,-73.90,40.92,-73.75',
+];
+const paths = (box: string) =>
+  '[out:json][timeout:150];' +
+  'way[highway~"^(footway|path|pedestrian|steps|track|cycleway|bridleway|corridor|living_street)$"]' +
+  '[footway!~"^(sidewalk|crossing|traffic_island|link)$"][access!~"^(private|no|customers|permit)$"]' +
+  `[foot!~"^(no|private|use_sidepath)$"][indoor!=yes][area!=yes](${box});out tags geom;`;
+
+interface Path {
+  id: number;
+  tags: Record<string, string>;
+  geometry: { lat: number; lon: number }[];
+}
+
+/** Adds the paths no street file knows, and ties them to the streets they pass. */
+async function addPaths(city: Streets): Promise<void> {
+  const { x, y, stretches } = city;
+  const streets = stretches.length;
+  const finder = new Finder(stretches);
+  const above = (i: number) => (stretches[i] as Stretch).above;
+  const ways = new Map<number, { line: number[]; above: boolean }>();
+  for (const [i, box] of QUARTERS.entries()) {
+    const { elements } = await downloadJson<{ elements: Path[] }>(`paths/${i + 1}.json`, OVERPASS, {
+      data: paths(box),
+    });
+    for (const { id, tags, geometry } of elements) {
+      if (ways.has(id) || (tags.level && tags.level !== '0')) continue;
+      if (tags.highway === 'cycleway' && tags.foot !== 'designated' && tags.foot !== 'yes') continue;
+      const line = geometry.flatMap(({ lat, lon }) => project([lon, lat]));
+      // Beside a street all the way: a sidewalk or a bike lane, and the street is already there.
+      let apart = false;
+      for (let k = 0; k < line.length && !apart; k += 2) {
+        apart = !finder.nearest(line[k] as number, line[k + 1] as number, BESIDE, above);
+      }
+      if (apart) ways.set(id, { line, above: Number(tags.layer ?? 0) > 0 });
+    }
+  }
+  // Two paths meet where they share a point.
+  const key = (line: number[], k: number) => `${(line[k] as number).toFixed(1)},${(line[k + 1] as number).toFixed(1)}`;
+  const uses = new Map<string, number>();
+  for (const { line } of ways.values()) {
+    for (let k = 0; k < line.length; k += 2) {
+      const end = k === 0 || k === line.length - 2;
+      const at = key(line, k);
+      uses.set(at, (uses.get(at) ?? 0) + (end ? 2 : 1));
+    }
+  }
+  const corners = new Map<string, number>();
+  const corner = (line: number[], k: number) => {
+    const at = key(line, k);
+    let id = corners.get(at);
+    if (id === undefined) {
+      id = x.push(line[k] as number) - 1;
+      y.push(line[k + 1] as number);
+      corners.set(at, id);
+    }
+    return id;
+  };
+  for (const { line, above } of ways.values()) {
+    let from = 0;
+    for (let k = 2; k < line.length; k += 2) {
+      if ((uses.get(key(line, k)) as number) < 2) continue;
+      const part = line.slice(from, k + 2);
+      stretches.push({
+        a: corner(line, from),
+        b: corner(line, k),
+        line: part,
+        meters: lengthOf(part),
+        name: null,
+        above,
+      });
+      from = k;
+    }
+  }
+  const raised = new Set(stretches.slice(streets).flatMap(({ a, b, above }) => (above ? [a, b] : [])));
+  for (const id of corners.values()) if (!raised.has(id)) tie(city, finder, id, BESIDE, above);
 }
 
 export async function streets(): Promise<Streets> {
@@ -232,26 +330,34 @@ export async function streets(): Promise<Streets> {
       });
     }
   }
+  await addPaths(city);
   tieLooseEnds(city);
   return city;
 }
 
-/** Corners. Anything smaller that no street leads to is a leftover of the drawing. */
-const SMALLEST_PIECE = 8;
-/** Meters. Corners closer than this are one corner. */
-const STEP = 24;
-/** Meters a street may stray from the straight line between two points. */
-const BEND = 25;
-/** Meters. A shorter dead end is left out: whoever stands there is that far from the street, and that is counted. */
-const SPUR = 130;
+/** What the phone's copy may leave out, in meters. Measured: see `tests/unit/ways/rank.test.ts`. */
+const COARSE = {
+  /** Corners. Anything smaller that no street leads to is a leftover of the drawing. */
+  piece: 8,
+  /** Corners closer than this are one corner. */
+  step: 50,
+  /** How far a street may stray from the straight line between two points. */
+  bend: 50,
+  /** A shorter dead end goes: whoever stands there is that far from the street, and that is counted. */
+  spur: 300,
+  /** A stretch goes when the way around is at most this many times as long, plus `around`. */
+  detour: 1.25,
+  around: 35,
+};
 
 /**
  * The same network with far fewer pieces, for the phone. Every stretch becomes a straight line that remembers its real
  * length, so what is left are the corners, plus a point wherever a street bends noticeably.
  */
-export function boilDown(city: Streets): Streets {
+export function boilDown(city: Streets, options: Partial<typeof COARSE> = {}): Streets {
+  const { piece, step, bend, spur, detour, around } = { ...COARSE, ...options };
   const { size } = piecesOf(city);
-  let list = city.stretches.filter(({ a, b }) => a !== b && size(a) >= SMALLEST_PIECE);
+  let list = city.stretches.filter(({ a, b }) => a !== b && size(a) >= piece);
   const x = city.x.slice();
   const y = city.y.slice();
   const between = (a: number, b: number) =>
@@ -265,9 +371,9 @@ export function boilDown(city: Streets): Streets {
     return at;
   };
   const weight = new Float64Array(x.length).fill(1);
-  for (const { a, b } of list.filter(({ meters }) => meters < STEP).sort((p, q) => p.meters - q.meters)) {
+  for (const { a, b } of list.filter(({ meters }) => meters < step).sort((p, q) => p.meters - q.meters)) {
     const [p, q] = [top(a), top(b)];
-    if (p === q || between(p, q) > STEP) continue;
+    if (p === q || between(p, q) > step) continue;
     const [wp, wq] = [weight[p] as number, weight[q] as number];
     x[p] = ((x[p] as number) * wp + (x[q] as number) * wq) / (wp + wq);
     y[p] = ((y[p] as number) * wp + (y[q] as number) * wq) / (wp + wq);
@@ -282,7 +388,7 @@ export function boilDown(city: Streets): Streets {
     const [ax, ay, bx, by] = [x[a], y[a], x[b], y[b]] as [number, number, number, number];
     const length = Math.hypot(bx - ax, by - ay) || 1;
     let worst = -1;
-    let far = BEND;
+    let far = bend;
     for (let k = from + 2; k < to; k += 2) {
       const [px, py] = [line[k] as number, line[k + 1] as number];
       const t = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / length ** 2));
@@ -301,17 +407,12 @@ export function boilDown(city: Streets): Streets {
     cut(a, middle, line, above, from, worst);
     cut(middle, b, line, above, worst, to);
   };
-  list = chains(list.map((s) => ({ ...s, a: top(s.a), b: top(s.b) })).filter(({ a, b }) => a !== b));
+  list = chains(
+    list.map((s) => ({ ...s, a: top(s.a), b: top(s.b) })).filter(({ a, b }) => a !== b),
+    spur,
+  );
   for (const { a, b, line, above } of list) cut(a, b, line, above, 0, line.length - 2);
 
-  // Keep the shorter of two ways between the same corners, and number what is left.
-  const shortest = new Map<string, Straight>();
-  for (const s of straight) {
-    if (s.a === s.b) continue;
-    const key = s.a < s.b ? `${s.a},${s.b}` : `${s.b},${s.a}`;
-    const other = shortest.get(key);
-    if (!other || other.meters > s.meters) shortest.set(key, s);
-  }
   const number = new Map<number, number>();
   const small: Streets = { x: [], y: [], stretches: [] };
   const renumber = (corner: number) => {
@@ -323,15 +424,48 @@ export function boilDown(city: Streets): Streets {
     }
     return id;
   };
-  for (const { a, b, meters, above } of shortest.values()) {
+  for (const { a, b, meters, above } of thin(straight, x.length, detour, around)) {
     const line = [x[a], y[a], x[b], y[b]] as number[];
     small.stretches.push({ a: renumber(a), b: renumber(b), line, meters, name: null, above });
   }
   return small;
 }
 
+/** Leaves out every stretch that hardly saves a step: the second side of an avenue, the fourth path across a lawn. */
+function thin<T extends Pick<Stretch, 'a' | 'b' | 'meters'>>(
+  stretches: T[],
+  corners: number,
+  detour: number,
+  around: number,
+): T[] {
+  const next: { to: number; meters: number }[][] = Array.from({ length: corners }, () => []);
+  const far = new Map<number, number>();
+  return stretches
+    .filter(({ a, b }) => a !== b)
+    .sort((p, q) => p.meters - q.meters)
+    .filter(({ a, b, meters }) => {
+      const limit = meters * detour + around;
+      far.clear();
+      far.set(a, 0);
+      const open = [a];
+      while (open.length) {
+        const at = open.shift() as number;
+        for (const step of next[at] ?? []) {
+          const sum = (far.get(at) as number) + step.meters;
+          if (sum > limit || sum >= (far.get(step.to) ?? Number.POSITIVE_INFINITY)) continue;
+          if (step.to === b) return false;
+          far.set(step.to, sum);
+          open.push(step.to);
+        }
+      }
+      next[a]?.push({ to: b, meters });
+      next[b]?.push({ to: a, meters });
+      return true;
+    });
+}
+
 /** Drops short dead ends and joins stretches that meet where nothing else does. */
-function chains(stretches: Stretch[]): Stretch[] {
+function chains(stretches: Stretch[], spur: number): Stretch[] {
   const at = new Map<number, Set<Stretch>>();
   const add = (s: Stretch) => {
     for (const corner of [s.a, s.b]) {
@@ -356,7 +490,7 @@ function chains(stretches: Stretch[]): Stretch[] {
     const [one, two, more] = at.get(corner) ?? [];
     if (!one || more) continue;
     if (!two) {
-      if (one.meters < SPUR) {
+      if (one.meters < spur) {
         drop(one);
         queue.push(one.a === corner ? one.b : one.a);
       }

@@ -13,8 +13,8 @@ import { inside, M_LAT, M_LON, type Point, type Ring } from './shapes.ts';
 
 const root = join(import.meta.dirname, '../..');
 /** Meters in one step. Finer than anyone can aim. */
-const UNIT = 4;
-const SOURCE = 'NYC Open Data, NYC Street Centerline (inkn-q76z)';
+const UNIT = 10;
+const SOURCE = 'NYC Open Data, NYC Street Centerline (inkn-q76z); paths © OpenStreetMap contributors, ODbL';
 
 /** The other half of `numbers` in `src/lib/streets.ts`. */
 export function write(values: Iterable<number>, signed = false): string {
@@ -69,7 +69,7 @@ function crosses(line: number[], isLand: (point: Point) => boolean): boolean {
   return false;
 }
 
-export function pack(net: Streets, isLand: (point: Point) => boolean): StreetsFile {
+export function pack(net: Streets, isLand: (point: Point) => boolean, unit = UNIT): StreetsFile {
   const order = net.x
     .map((x, i) => ({ i, at: along(x / 60, (net.y[i] as number) / 60) }))
     .sort((p, q) => p.at - q.at)
@@ -81,7 +81,7 @@ export function pack(net: Streets, isLand: (point: Point) => boolean): StreetsFi
   const steps = (values: number[]) => {
     let last = 0;
     return order.map((corner) => {
-      const at = Math.round((values[corner] as number) / UNIT);
+      const at = Math.round((values[corner] as number) / unit);
       const step = at - last;
       last = at;
       return step;
@@ -92,7 +92,7 @@ export function pack(net: Streets, isLand: (point: Point) => boolean): StreetsFi
   const place = (list: number[]) => {
     let sum = 0;
     return list.map((step) => {
-      sum += step * UNIT;
+      sum += step * unit;
       return sum;
     });
   };
@@ -116,7 +116,7 @@ export function pack(net: Streets, isLand: (point: Point) => boolean): StreetsFi
       );
       if (wet) water.push(extra.length);
       if (above) decks.push(extra.length);
-      extra.push(Math.max(0, Math.round((meters - straight) / UNIT)));
+      extra.push(Math.max(0, Math.round((meters - straight) / unit)));
     }
     links.push(0);
   });
@@ -126,7 +126,7 @@ export function pack(net: Streets, isLand: (point: Point) => boolean): StreetsFi
     source: SOURCE,
     west: WEST,
     south: SOUTH,
-    unit: UNIT,
+    unit,
     corners: order.length,
     x: write(x, true),
     y: write(y, true),
