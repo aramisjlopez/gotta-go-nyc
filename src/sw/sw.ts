@@ -26,7 +26,7 @@ interface AppFiles {
   shell: string;
   /** Without these there is no app. The install fails and is tried again later when one is missing. */
   core: string[];
-  /** Nice to have offline: the map code, pictures. Fetched after, one failing does not matter. */
+  /** Everything else that should work offline, the most useful first: search, the simple map, the streets, the full map. */
   extra: string[];
   /** Where map tiles, letters and icons come from. */
   mapOrigins: string[];
@@ -56,12 +56,38 @@ async function sealedShell(): Promise<Response> {
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
+/**
+ * The page and the list of places: enough to find a bathroom. On a first visit the page has just loaded them, so this
+ * takes nothing away from someone with one bar of signal. The rest comes when the page says it is done (`FILL`).
+ */
 async function install(): Promise<void> {
   const cache = await caches.open(APP_CACHE);
   await Promise.all([sealedShell().then((page) => cache.put(app.shell, page)), cache.addAll(app.core.map(current))]);
   const places = await caches.open(PLACES_CACHE);
   if (!(await places.match(PLACES))) await places.add(PLACES).catch(() => {});
-  await Promise.all(app.extra.map((file) => cache.add(current(file)).catch(() => {})));
+  // A new version replaces one that has everything. It is not ready before it has everything too.
+  if (sw.registration.active && !(await fill())) throw new Error('No signal. The old version stays for now');
+}
+
+/** One file at a time, in order, behind anything the page asks for. `false` when the signal went away. */
+async function fillAll(): Promise<boolean> {
+  const cache = await caches.open(APP_CACHE);
+  for (const file of app.extra) {
+    if (await cache.match(file)) continue;
+    const response = await fetch(current(file), { priority: 'low' } as RequestInit).catch(() => null);
+    if (!response) return false;
+    // A full phone keeps what fits.
+    if (response.ok) await cache.put(file, response).catch(() => {});
+  }
+  return true;
+}
+
+let filling: Promise<boolean> | null = null;
+function fill(): Promise<boolean> {
+  filling ??= fillAll().finally(() => {
+    filling = null;
+  });
+  return filling;
 }
 
 async function activate(): Promise<void> {
@@ -124,7 +150,9 @@ sw.addEventListener('sync' as 'activate', (event) => {
 });
 
 sw.addEventListener('message', (event) => {
-  if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void sw.skipWaiting();
+  const type = (event.data as { type?: string } | null)?.type;
+  if (type === 'SKIP_WAITING') void sw.skipWaiting();
+  if (type === 'FILL') event.waitUntil(fill());
 });
 
 sw.addEventListener('fetch', (event) => {

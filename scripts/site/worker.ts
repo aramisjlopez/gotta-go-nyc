@@ -34,12 +34,17 @@ export function geography(dist: string): string[] {
     .sort();
 }
 
+/** What people miss most without a signal comes first: finding a street, seeing where they are, exact walking times. */
+const ORDER = ['search.json', 'land.json', 'streets.json'];
+const place = (name: string) => (ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length);
+
 /**
  * What the app needs with no signal.
  *
- * Core is what the page itself loads, and the geography that search and the simple map can't do without. Extra is the full
- * map, the streets for exact walking times, and the rest.
- * `places.json` is in neither: it changes every day, and it must not make people download a "new version" every day.
+ * Core is what the page itself loads first. Extra is fetched later, in this order: small pieces of the app such as the
+ * search box, the geography, the map, letters and pictures.
+ * `places.json` is in neither: it changes every day, and it must not make people download a "new version" every day. The
+ * worker keeps it on its own.
  */
 export function appFiles(dist: string, base: string): AppFiles {
   const shellFile = join(dist, 'app', 'index.html');
@@ -55,14 +60,23 @@ export function appFiles(dist: string, base: string): AppFiles {
     hash.update(url(file)).update(readFileSync(file));
   };
 
-  for (const file of walk(join(dist, 'assets')).sort()) {
-    // Latin letters are on the page already. The other alphabets come when a name needs them.
-    const needed = onPage.has(url(file)) || /[\\/]pages-[^\\/]+\.css$/.test(file);
-    take(needed ? core : extra, file);
-  }
-  for (const name of geography(dist)) {
-    take(name === 'search.json' || name === 'land.json' ? core : extra, join(dist, 'data', name));
-  }
+  // Styles of the pages that are written at build time are not needed: without a signal, the app stands in for them.
+  const assets = walk(join(dist, 'assets'))
+    .filter((file) => !/[\\/]pages-[^\\/]+\.css$/.test(file))
+    .sort();
+  const isFirst = (file: string) => onPage.has(url(file));
+  const isMap = (file: string) => /[\\/](maplibre|map|gl)[^\\/]*$/.test(file);
+  const isCode = (file: string) => /\.m?js$/.test(file);
+  const data = geography(dist)
+    .sort((a, b) => place(a) - place(b))
+    .map((name) => join(dist, 'data', name));
+
+  for (const file of assets.filter(isFirst)) take(core, file);
+  const later = assets.filter((file) => !isFirst(file));
+  for (const file of later.filter((file) => isCode(file) && !isMap(file))) take(extra, file);
+  for (const file of data) take(extra, file);
+  for (const file of later.filter(isMap)) take(extra, file);
+  for (const file of later.filter((file) => !isCode(file) && !isMap(file))) take(extra, file);
   for (const folder of ['map', 'brand']) for (const file of walk(join(dist, folder)).sort()) take(extra, file);
 
   return {

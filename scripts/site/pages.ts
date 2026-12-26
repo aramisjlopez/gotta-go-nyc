@@ -121,7 +121,7 @@ export function pages(file: PlacesFile, base: string, now = new Date()): Page[] 
 
   const row = (place: Place, after?: string) => html`<li>
 <a href="${placePath(place.id, base)}">${place.name}</a>
-<p>${after && html`${after}. `}${words.hoursLine(place)}.</p>
+<p>${after && html`${after}. `}${words.sentence(words.hoursLine(place))}</p>
 <p>${words.ACCESS[place.access]}${place.stepFree === 'yes' && ' Step-free.'}${
     place.changing && place.changing !== 'no' && ' Changing table.'
   }</p>
@@ -159,6 +159,7 @@ export function pages(file: PlacesFile, base: string, now = new Date()): Page[] 
       gone: place.statusNote ?? 'This bathroom no longer exists',
     }[place.status];
     const spot = `${place.lat},${place.lon}`;
+    const way = words.wayIn(place);
     const form = `${REPO}/issues/new?${new URLSearchParams({
       template: '2-closed-or-wrong.yml',
       title: `Fix: ${place.name}`,
@@ -168,20 +169,21 @@ export function pages(file: PlacesFile, base: string, now = new Date()): Page[] 
 
     const body = html`${crumbs(trail)}
 <h1>${place.name}</h1>
-<p class="page-lead">${isFree(place) ? 'Free public' : 'Public'} bathroom in ${area}. ${words.KIND[place.kind]}.</p>
-${status && html`<p class="page-status"><strong>${status}.</strong>${newest && ` As of ${words.date(newest)}.`}</p>${nearest()}`}
+<p class="page-lead">${isFree(place) ? 'Free public' : 'Public'} bathroom ${words.WHERE[place.kind]}, ${area}.</p>
+${status && html`<p class="page-status"><strong>${words.sentence(status)}</strong>${newest && ` As of ${words.date(newest)}.`}</p>${nearest()}`}
 ${
   !gone &&
   html`<section class="page-sign" aria-label="How to get in">
-<p>${words.ACCESS[place.access]}</p>
-${place.accessNote && html`<p>${place.accessNote}</p>`}
-${place.find && html`<p>${place.find}</p>`}
+<p>${way.first}</p>
+${way.note && html`<p>${way.note}</p>`}
+${place.find && html`<p>${words.sentence(place.find)}</p>`}
 ${place.address && html`<p>${place.address}</p>`}
 <p><a class="${!status && 'page-go'}" href="https://www.google.com/maps/dir/?api=1&destination=${spot}&travelmode=walking">Directions</a> <a href="https://maps.apple.com/?daddr=${spot}&dirflg=w">Apple Maps</a></p>
 </section>
 <section><h2>Hours</h2>
 ${place.hours ? words.hoursBlocks(place.hours, today).map(({ title, rows }) => html`${title && html`<h3>${title}</h3>`}<table>${rows.map(({ days, text }) => html`<tr><th scope="row">${days}</th><td>${text}</td></tr>`)}</table>`) : html`<p>Not published.</p>`}
 ${place.hours?.atLeast && html`<p>These are the shortest hours of the year. It stays open later when the days are long.</p>`}
+${!status && place.statusNote && html`<p>${words.sentence(place.statusNote)}</p>`}
 </section>
 <section><h2>What is there</h2>
 <dl>${words.facts(place).map(({ name, value }) => html`<div><dt>${name}</dt><dd>${value}</dd></div>`)}</dl>
@@ -213,7 +215,7 @@ ${place.url && html`<p><a href="${place.url}" rel="nofollow">The place's own pag
         : `${place.name}: ${isFree(place) ? 'free public bathroom' : 'bathroom inside the station'}, ${place.hood}`,
       description: gone
         ? `This bathroom no longer exists. The nearest free ones to ${place.name}, with hours and how to get in.`
-        : `${words.hoursLine(place)}. ${words.ACCESS[place.access]}${known.length ? ` ${known.join(', ')}.` : ''} Directions, and the nearest others in ${area}.`,
+        : `${words.sentence(words.hoursLine(place))} ${way.first}${known.map((name) => ` ${name}.`).join('')} Directions, and the nearest others in ${area}.`,
       body: frame(body),
       extra: html`${jsonLd(placeData(place, url(path)))}${jsonLd(crumbData(trail, url(path)))}`,
       updated: place.updated || undefined,

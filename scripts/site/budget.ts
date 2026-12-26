@@ -29,7 +29,7 @@ export function budget(folder: string): Line[] {
   const html = readFileSync(join(folder, 'app/index.html'), 'utf8');
   const assets = readdirSync(join(folder, 'assets')).map((name) => `assets/${name}`);
   const first = onPage(html, '.js');
-  const isMap = (name: string) => /\/(maplibre|map|style)[^/]*\.m?js$/.test(name);
+  const isMap = (name: string) => /\/(maplibre|map|gl)[^/]*\.m?js$/.test(name);
   const code = (name: string) => /\.m?js$/.test(name);
   return [
     { what: 'First load, code', why: 'the page is blank until it has run', limit: 75, files: first },
@@ -56,8 +56,9 @@ export function budget(folder: string): Line[] {
     },
     {
       what: 'The map, code',
-      why: 'loaded after the answer is on screen',
-      limit: 330,
+      why: 'loaded after the answer is on screen, and kept',
+      // MapLibre and its worker are 394 of these.
+      limit: 430,
       files: assets.filter((name) => code(name) && isMap(name) && !first.includes(name)),
     },
     {

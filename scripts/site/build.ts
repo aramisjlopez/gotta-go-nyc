@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { setStreets } from '../../src/lib/streets.ts';
 import { checkPlaces } from '../../src/lib/validate.ts';
 import { base } from './base.ts';
 import { esc, fillApp, html, squeeze, withHead, withoutApp } from './html.ts';
@@ -56,6 +57,9 @@ write(
 );
 
 // ---- pages -------------------------------------------------------------------------------------------------------------
+
+// With the streets, "about 7 minutes on foot" is measured along real sidewalks and not guessed from the distance.
+if (existsSync(join(dist, 'data/streets.json'))) setStreets(JSON.parse(read('data/streets.json')));
 
 const list = pages(file, base);
 const canonical = (path: string) => `${SITE}/${path}/`;

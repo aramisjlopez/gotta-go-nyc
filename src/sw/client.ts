@@ -16,6 +16,11 @@ let started = false;
 
 /** Ask for a new version when the page comes back to the front after this long. */
 const ASK_AGAIN = 60 * 60_000;
+/**
+ * After the page has loaded, it still gets the map. Give that a head start before fetching things for later. Not longer:
+ * people look, put the phone away and go down the stairs.
+ */
+const QUIET = 3_000;
 
 /**
  * Called when a new version is on the phone and ready, also when that happened before you asked. `apply()` switches to it:
@@ -71,6 +76,13 @@ export function startOffline(): void {
           if (worker.state === 'installed' && serviceWorker.controller) announce(worker);
         });
       });
+      // The search, the streets and the map, for the next time without a signal. People who asked their phone to save data
+      // keep what they have used and nothing more.
+      const { connection } = navigator as { connection?: { saveData?: boolean } };
+      if (!connection?.saveData) {
+        const { active } = await serviceWorker.ready;
+        setTimeout(() => active?.postMessage({ type: 'FILL' }), QUIET);
+      }
       let asked = Date.now();
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible' || Date.now() - asked < ASK_AGAIN) return;

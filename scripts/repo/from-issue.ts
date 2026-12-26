@@ -13,6 +13,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { slug } from '../../src/lib/links.ts';
 import type { Place, PlacesFile } from '../../src/lib/types.ts';
+import { parseHours } from '../data/lib/hours-text.ts';
 import { ADD_FIELDS, FIX_FIELDS, readForm, ticked, whichForm } from './forms.ts';
 import { asRobot, codeBlock, gh, git, plain, quote, REPO, summary, textFile } from './github.ts';
 
@@ -252,14 +253,11 @@ function byHand(result: Extract<Result, { ok: false }>): string {
   return `\n\n[Write the file by hand](https://github.com/${REPO}/new/main?${query}). It opens with what the form says.`;
 }
 
-async function main(): Promise<void> {
+function main(): void {
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH ?? 'event.json', 'utf8')) as { issue: Issue };
   const { issue } = event;
   const number = String(issue.number);
   const { places } = JSON.parse(readFileSync('public/data/places.json', 'utf8')) as PlacesFile;
-  const { parseHours } = (await import(new URL('../data/lib/hours-text.ts', import.meta.url).href)) as {
-    parseHours: (text: string) => { ok: boolean };
-  };
   const result = convert(issue, places, (text) => parseHours(text).ok);
 
   if (!result.ok) {
@@ -319,4 +317,4 @@ async function main(): Promise<void> {
   summary(`${result.title}: ${url}`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

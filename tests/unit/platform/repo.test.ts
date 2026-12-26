@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { checkFix, checkSpot } from '../../../scripts/data/lib/community.ts';
+import { parseHours } from '../../../scripts/data/lib/hours-text.ts';
 import { compare } from '../../../scripts/repo/changes.ts';
 import { write } from '../../../scripts/repo/digest.ts';
 import { convert, type Issue, readPin, shorten } from '../../../scripts/repo/from-issue.ts';
@@ -91,6 +93,23 @@ describe('an approved form', () => {
     'Is it free?': '- [X] Anyone can use it without buying anything, paying a fee or holding a ticket',
   };
 
+  const fix = (more: Record<string, string>) =>
+    convert(
+      issue(
+        form({
+          'Which bathroom?': 'Bryant Park',
+          'Place ID': 'bryant-park',
+          'What is wrong?': 'It is closed for now',
+          'What did you see, and when?': 'Locked on December 5 at 2 PM. A sign says closed for repairs.',
+          'What should it say instead?': '_No response_',
+          'Is there a link or a photo?': '_No response_',
+          ...more,
+        }),
+      ),
+      list,
+      readable,
+    );
+
   it('becomes a new place', () => {
     expect(convert(issue(form(good)), list, readable)).toEqual({
       ok: true,
@@ -112,6 +131,33 @@ describe('an approved form', () => {
         source: { type: 'visit', checked: '2026-12-25', says: 'I used it on November 3' },
       },
     });
+  });
+
+  it('writes files that pass the checks for files in data/', () => {
+    const read = (text: string) => parseHours(text).ok;
+    for (const answers of [
+      good,
+      { ...good, 'Address or cross streets': '40.734612, -73.999123' },
+      { ...good, 'When is it open?': 'Every day 6 AM to dusk', 'How do we know?': 'https://example.com/visit' },
+      {
+        ...good,
+        'How do we know?': '_No response_',
+        'How do you find it once you are there?': '<b>Left</b> of the gate',
+      },
+    ]) {
+      const result = convert(issue(form(answers)), list, read);
+      expect(result.ok && checkSpot(result.data, '2026-12-25')).toEqual([]);
+    }
+    for (const answers of [
+      { 'What did you see, and when?': 'closed' },
+      { 'What is wrong?': 'It is gone for good' },
+      { 'What is wrong?': 'It needs a purchase, a fee or a ticket' },
+      { 'What is wrong?': 'The hours are wrong', 'What should it say instead?': 'Mon-Fri 9 AM-5 PM' },
+      { 'What is wrong?': 'How to get in is wrong', 'What should it say instead?': 'Ask at the desk' },
+    ] as Record<string, string>[]) {
+      const result = fix(answers);
+      expect(result.ok && checkFix(result.data, '2026-12-25')).toEqual([]);
+    }
   });
 
   it('says what it could not read, and what may be there twice', () => {
@@ -159,23 +205,6 @@ describe('an approved form', () => {
     const result = convert(issue(form({ ...good, 'Latitude and longitude': '_No response_' })), list, readable);
     expect(result).toMatchObject({ ok: false, why: expect.stringContaining('has no pin') });
   });
-
-  const fix = (more: Record<string, string>) =>
-    convert(
-      issue(
-        form({
-          'Which bathroom?': 'Bryant Park',
-          'Place ID': 'bryant-park',
-          'What is wrong?': 'It is closed for now',
-          'What did you see, and when?': 'Locked on December 5 at 2 PM. A sign says closed for repairs.',
-          'What should it say instead?': '_No response_',
-          'Is there a link or a photo?': '_No response_',
-          ...more,
-        }),
-      ),
-      list,
-      readable,
-    );
 
   it('becomes a correction', () => {
     expect(fix({})).toMatchObject({

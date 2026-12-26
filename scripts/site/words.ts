@@ -26,14 +26,15 @@ const MONTHS = [
   'December',
 ];
 
-export const KIND: Record<Place['kind'], string> = {
-  park: 'Park',
-  library: 'Library',
-  plaza: 'Public plaza',
-  transit: 'Station',
-  civic: 'Public building',
-  store: 'Store or market',
-  kiosk: 'Unit on the street',
+/** Goes after "bathroom": `Free public bathroom in a park`. */
+export const WHERE: Record<Place['kind'], string> = {
+  park: 'in a park',
+  library: 'in a library',
+  plaza: 'in a public plaza',
+  transit: 'in a station',
+  civic: 'in a public building',
+  store: 'in a store or market',
+  kiosk: 'on the street',
 };
 
 export const ACCESS: Record<Place['access'], string> = {
@@ -43,6 +44,21 @@ export const ACCESS: Record<Place['access'], string> = {
   'bag-check': 'There is a security check at the entrance. Nothing to buy.',
   fare: 'Inside the turnstiles. Only for people who are already in the subway.',
 };
+
+/** A note is a sentence, and some come without the period. */
+export const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
+
+/**
+ * How to get in, in one or two sentences. The note about a place often says the same as the standard words and then
+ * more, so it takes their place there. `note` is what is left to say after `first`.
+ */
+export function wayIn({ access, accessNote }: Pick<Place, 'access' | 'accessNote'>): { first: string; note?: string } {
+  if (!accessNote) return { first: ACCESS[access] };
+  const said = sentence(accessNote);
+  if (access === 'fare' || access === 'phone') return { first: said };
+  if (access === 'ask' && /^ask /i.test(accessNote)) return { first: `${said} Nothing to buy.` };
+  return { first: ACCESS[access], note: said };
+}
 
 export const SOURCE: Record<SourceId, string> = {
   'nyc-restrooms': 'NYC Open Data, Public Restrooms',
