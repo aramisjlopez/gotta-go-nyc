@@ -1,0 +1,22 @@
+# The storage behind /api/. Deploy it before the site: the site points at it by name.
+#
+#   npx wrangler@4 deploy --config workers/reports/wrangler.toml
+
+name = "gotta-go-nyc-reports"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# No public address. Only the site's own API can reach it.
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "REPORTS"
+class_name = "Reports"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Reports"]
+
+[observability]
+enabled = false

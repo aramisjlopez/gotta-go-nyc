@@ -1,0 +1,17 @@
+# The site on Cloudflare Pages: static files from dist/, and the small API in functions/.
+#
+#   npm run build
+#   npx wrangler@4 pages deploy --branch main
+#
+# Only /api/* runs code (public/_routes.json). Everything else is a file. How to set up your own copy: docs/HOSTING.md.
+
+name = "gottagonyc"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# Reports live in a Durable Object that belongs to the companion Worker in workers/reports. Without it the site works the
+# same and the app sends people to the GitHub form instead.
+[[durable_objects.bindings]]
+name = "REPORTS"
+class_name = "Reports"
+script_name = "gotta-go-nyc-reports"
