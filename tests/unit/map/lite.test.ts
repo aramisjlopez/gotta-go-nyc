@@ -71,12 +71,18 @@ describe('groups', () => {
 });
 
 describe('small parts', () => {
+  const measure = (text: string) => text.length * 10;
+
   it('breaks long names into lines', () => {
-    const measure = (text: string) => text.length * 10;
     expect(wrap('Coleman Playground', 120, measure)).toEqual(['Coleman', 'Playground']);
     expect(wrap('Bryant Park', 120, measure)).toEqual(['Bryant Park']);
     expect(wrap('Antidisestablishmentarianism', 50, measure)).toEqual(['Antidisestablishmentarianism']);
     expect(wrap('', 50, measure)).toEqual([]);
+  });
+
+  it('makes the lines about the same length', () => {
+    expect(wrap('Bryant Park at 40th St', 180, measure)).toEqual(['Bryant Park', 'at 40th St']);
+    expect(wrap('Jackson Heights Library, QPL', 180, measure)).toEqual(['Jackson Heights', 'Library, QPL']);
   });
 
   it('notices when pins did not change', () => {
