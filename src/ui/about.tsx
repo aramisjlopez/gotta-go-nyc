@@ -1,5 +1,5 @@
 import { date } from '../app/format.ts';
-import { DATA, isPlain, REPO } from '../app/links.ts';
+import { CREDITS, DATA, isPlain, REPO } from '../app/links.ts';
 import { go, link } from '../app/router.ts';
 import { clock, file } from '../app/store.ts';
 import { t } from '../i18n/index.ts';
@@ -36,6 +36,22 @@ export function About() {
           </ul>
         </>
       )}
+
+      <h2>{m.thanksTitle}</h2>
+      <dl class="thanks">
+        {(Object.keys(CREDITS) as (keyof typeof CREDITS)[]).map((what) => (
+          <div key={what}>
+            <dt>{m.thanks[what]}</dt>
+            {CREDITS[what].map(([name, url]) => (
+              <dd key={url}>
+                <a href={url} target="_blank" rel="noopener">
+                  {name}
+                </a>
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
 
       <h2>{m.helpTitle}</h2>
       <p>{m.help}</p>

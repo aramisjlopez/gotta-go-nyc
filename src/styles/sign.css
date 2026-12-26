@@ -291,9 +291,13 @@
 }
 
 .entry__note {
+  display: block;
+  color: var(--ink-2);
+}
+
+.entry__note--short {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--ink-2);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -340,7 +344,9 @@
 .note {
   display: grid;
   grid-template-columns: var(--lead) minmax(0, 1fr);
+  align-items: start;
   color: var(--ink-2);
+  line-height: 1.35;
 }
 
 .ask {

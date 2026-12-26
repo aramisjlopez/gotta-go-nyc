@@ -295,7 +295,7 @@ kbd {
   border-radius: 7px;
   background: var(--surface);
   box-shadow:
-    inset 0 0 0 1.5px var(--line-2),
+    inset 0 0 0 1.5px var(--outline),
     0 1.5px 0 var(--line-2);
   color: var(--ink);
   font: inherit;
@@ -451,7 +451,7 @@ kbd {
 
   .item:hover {
     text-decoration: underline;
-    text-decoration-color: var(--line-2);
+    text-decoration-color: var(--outline);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.25em;
   }

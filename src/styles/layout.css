@@ -384,7 +384,7 @@ html[data-layout="page"] .brand {
 
 html[data-layout="page"] .field {
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  box-shadow: inset 0 0 0 1.5px var(--outline);
 }
 
 html[data-layout="page"] .menu-button {
@@ -400,7 +400,7 @@ html[data-layout="page"] .chips {
 }
 
 html[data-layout="page"] .chip:not([aria-pressed="true"])::before {
-  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  box-shadow: inset 0 0 0 1.5px var(--outline);
 }
 
 html[data-layout="page"] .notice {
@@ -458,7 +458,7 @@ html[data-layout="page"] .only-sheet {
   .field {
     margin-block-start: var(--s2);
     background: var(--surface-2);
-    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    box-shadow: inset 0 0 0 1.5px var(--outline);
   }
 
   .menu-button {
@@ -477,7 +477,7 @@ html[data-layout="page"] .only-sheet {
   }
 
   .chips .chip::before {
-    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    box-shadow: inset 0 0 0 1.5px var(--outline);
   }
 
   /* Words alone, so five filters and the button for the rest fit in two rows. */

@@ -1,11 +1,11 @@
 import type { ComponentChildren } from 'preact';
-import { access, area, date, timeOfDay, weekday } from '../app/format.ts';
+import { area, date, daySpans, sameEveryDay, weekday } from '../app/format.ts';
 import { directions, fixLink, MAPS_NAMES, mapsApps, share } from '../app/links.ts';
 import { route } from '../app/router.ts';
 import { clock, file, mine, placeOf, report } from '../app/store.ts';
-import { type DayRow, nextDays, sameEveryDay } from '../app/week.ts';
 import { locale, t } from '../i18n/index.ts';
-import { DAWN, DUSK, type Hours, type Place, type ReportKind, type Span } from '../lib/types.ts';
+import { type HoursRow, hoursTable } from '../lib/hours.ts';
+import type { Hours, Place, ReportKind } from '../lib/types.ts';
 import { calm } from './arrow.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { KIND_ICONS } from './kinds.ts';
@@ -19,29 +19,14 @@ function Fact({ icon, off = false, children }: { icon: IconName; off?: boolean; 
   );
 }
 
-/** Notes come from the city, the venues and neighbors, and they write in English. */
-function Quoted({ text }: { text: string }) {
-  return <span lang="en">{text}</span>;
-}
-
-function GettingIn({ place }: { place: Place }) {
+/** Where it is: the door first, then the street. How to get in is already under the sign. */
+function FindIt({ place }: { place: Place }) {
   const m = t();
-  const entry = access(place);
   return (
     <ul class="facts">
       {place.find && (
         <Fact icon="signpost">
-          <Quoted text={place.find} />
-        </Fact>
-      )}
-      {(place.accessNote || place.access !== 'walk-in') && (
-        <Fact icon={entry.icon}>
-          <strong>{entry.text}</strong>
-          {place.accessNote && place.accessNote !== place.find && (
-            <p>
-              <Quoted text={place.accessNote} />
-            </p>
-          )}
+          <span lang="en">{place.find}</span>
         </Fact>
       )}
       <Fact icon={KIND_ICONS[place.kind]}>
@@ -52,21 +37,11 @@ function GettingIn({ place }: { place: Place }) {
   );
 }
 
-function spanText([open, close]: Span): string {
-  const m = t().place;
-  if (open === 0 && close >= 1440) return m.allDay;
-  const say = (minutes: number) => (minutes === DAWN ? m.dawn : minutes === DUSK ? m.dusk : timeOfDay(minutes));
-  return m.span(say(open), say(close));
-}
-
-function DayText({ row }: { row: DayRow }) {
-  const m = t().place;
-  if (row.spans === null) return <>{m.dayUnknown}</>;
-  if (row.spans.length === 0) return <>{m.closedDay}</>;
+function DayText({ row }: { row: HoursRow }) {
   return (
     <>
-      {row.spans.map((span) => (
-        <span key={span[0]}>{spanText(span)}</span>
+      {daySpans(row).map((line) => (
+        <span key={line}>{line}</span>
       ))}
     </>
   );
@@ -74,7 +49,7 @@ function DayText({ row }: { row: DayRow }) {
 
 function Timetable({ hours }: { hours: Hours }) {
   const m = t().place;
-  const days = nextDays(hours, clock.value);
+  const days = hoursTable(hours, clock.value);
   const first = days[0];
   const same = sameEveryDay(days);
   return (
@@ -186,7 +161,10 @@ function Report({ place }: { place: Place }) {
       <h2 id="report-title" tabIndex={-1}>
         {m.title}
       </h2>
-      <p class="part__hint">{m.hint}</p>
+      {/* The thanks takes the place of the invitation, so nothing moves. */}
+      <p class="part__hint" role="status">
+        {answer ?? m.hint}
+      </p>
       <div class="report">
         {REPORTS.map(([kind, icon]) => {
           const on = sent?.kind === kind && sent.result !== 'failed';
@@ -205,9 +183,6 @@ function Report({ place }: { place: Place }) {
           );
         })}
       </div>
-      <p class="report__said" role="status">
-        {answer}
-      </p>
       {sent?.result === 'failed' && (
         <p class="report__else">
           <a href={fixLink(place)} target="_blank" rel="noopener">
@@ -287,13 +262,11 @@ export function Details() {
         </button>
       </div>
 
-      <GettingIn place={place} />
+      <FindIt place={place} />
 
       <section class="part">
         <h2>{m.place.hours}</h2>
-        {place.status !== 'open' && (
-          <p class="part__hint">{place.statusNote ? <Quoted text={place.statusNote} /> : m.status.closed}</p>
-        )}
+        {place.status !== 'open' && place.hours && <p class="part__hint">{m.place.hoursUsual}</p>}
         {place.hours ? <Timetable hours={place.hours} /> : <p class="part__hint">{m.place.hoursUnknown}</p>}
       </section>
 

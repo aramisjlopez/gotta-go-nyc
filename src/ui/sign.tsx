@@ -218,13 +218,13 @@ function NoneOpen() {
   return (
     <Plain icon="clock" title={m.noneOpen} {...(first && when && { hint: m.opensFirst(first.place.name, when) })}>
       {first && (
-        <button type="button" class="btn btn--sign" onClick={() => go({ view: 'place', id: first.place.id })}>
+        <button type="button" class="btn btn--sign btn--row" onClick={() => go({ view: 'place', id: first.place.id })}>
           <span>{first.place.name}</span>
           <Icon name="caret-right" size={18} />
         </button>
       )}
       {far && (
-        <button type="button" class="btn btn--sign" onClick={() => go({ view: 'place', id: far.place.id })}>
+        <button type="button" class="btn btn--sign btn--row" onClick={() => go({ view: 'place', id: far.place.id })}>
           <span>{m.openFar(far.place.name, distance(far.walk.meters))}</span>
           <Icon name="caret-right" size={18} />
         </button>
@@ -335,28 +335,38 @@ function Answer({ place, open: now, walk, linked }: Subject & { linked: boolean 
 
 // ---------------------------------------------------------------- under the sign: getting in, and going
 
-function Warning({ id }: { id: string }) {
+/** What others found at the door: people today, and otherwise the city's own supervisors. */
+function Heard({ place }: { place: Place }) {
   const m = t().reports;
-  const what = warning(id);
-  if (!what) return null;
+  const what = warning(place.id);
+  if (what) {
+    return (
+      <p class="warn" data-kind={what.kind}>
+        <Icon name="warning-circle" />
+        <span>{m.when(m.said[what.kind](what.count), ago(what.last, clock.value))}</span>
+      </p>
+    );
+  }
+  if (!place.statusNote) return null;
   return (
-    <p class="warn" data-kind={what.kind}>
-      <Icon name="warning-circle" />
-      <span>{m.when(m.said[what.kind](what.count), ago(what.last, clock.value))}</span>
+    <p class="note">
+      <Icon name="info" />
+      <span lang="en">{place.statusNote}</span>
     </p>
   );
 }
 
-function Entry({ place }: { place: Place }) {
+/** How to get in. On the place's own page the way to the door has its own line further down. */
+function Entry({ place, alone }: { place: Place; alone: boolean }) {
   const { icon, text } = access(place);
-  const note = place.find ?? place.accessNote;
+  const note = alone ? place.accessNote : (place.find ?? place.accessNote);
   return (
     <div class="entry">
       <Icon name={icon} />
       <p>
         <strong>{text}</strong>
         {note && (
-          <span class="entry__note" lang="en">
+          <span class={alone ? 'entry__note' : 'entry__note entry__note--short'} lang="en">
             {note}
           </span>
         )}
@@ -408,20 +418,20 @@ function Actions({ place }: { place: Place }) {
   );
 }
 
-function Under({ place, walk }: Subject) {
+function Under({ place, walk, alone }: Subject & { alone: boolean }) {
   const m = t();
   const here = origin.value;
   const rough = here?.from === 'phone' && (here.accuracy ?? 0) > 250;
   return (
     <div class="under">
-      <Warning id={place.id} />
+      <Heard place={place} />
       {walk?.acrossWater && (
         <p class="note">
           <Icon name="info" />
           <span>{m.answer.across}</span>
         </p>
       )}
-      {askAbout.value === place.id ? <DidYou /> : <Entry place={place} />}
+      {askAbout.value === place.id ? <DidYou /> : <Entry place={place} alone={alone} />}
       <Actions place={place} />
       {rough && walk && <p class="fine">{m.locate.rough(distance(here?.accuracy ?? 0))}</p>}
     </div>
@@ -447,7 +457,7 @@ export function Sign() {
     return (
       <>
         <Answer {...subject} linked={false} />
-        <Under {...subject} />
+        <Under {...subject} alone />
       </>
     );
   }
@@ -496,7 +506,7 @@ export function Sign() {
       return (
         <>
           <Answer {...main} linked />
-          <Under {...main} />
+          <Under {...main} alone={false} />
         </>
       );
     }

@@ -2,7 +2,7 @@ import { batch, computed, effect, signal } from '@preact/signals';
 import { loadPlaces } from '../lib/data.ts';
 import { type Fix, type LocateProblem, locate, watch } from '../lib/device.ts';
 import { openNow } from '../lib/hours.ts';
-import { matches, rank, walkBetween } from '../lib/rank.ts';
+import { loadStreets, matches, rank, walkBetween } from '../lib/rank.ts';
 import { loadReports, sendReport } from '../lib/reports.ts';
 import {
   type Filters,
@@ -58,13 +58,41 @@ export const openCount = computed(() => {
   return open;
 });
 
+/** It may hand over a newer list later, when there is a connection again. */
+const fetchList: (onNewer?: (newer: PlacesFile) => void) => Promise<PlacesFile> = loadPlaces;
+
 export async function loadList(): Promise<void> {
   fileFailed.value = false;
   try {
-    file.value = await loadPlaces();
+    file.value = await fetchList((newer) => {
+      file.value = newer;
+    });
   } catch {
     fileFailed.value = true;
   }
+}
+
+/**
+ * The city's streets, for real walking distances. Without them a walk is a guess that can't see rivers, so the first
+ * answer waits for them, but never for long.
+ */
+const streets = signal<'waiting' | 'here' | 'without'>('waiting');
+const PATIENCE = 1500;
+
+function getStreets(): void {
+  const goWithout = () => {
+    if (streets.peek() === 'waiting') streets.value = 'without';
+  };
+  setTimeout(goWithout, PATIENCE);
+  loadStreets().then(
+    () =>
+      batch(() => {
+        streets.value = 'here';
+        // The distances just got better, so the answer may too, unless they are already on their way to it.
+        if (!skipped.peek().length && !visit.peek()) pinned.value = null;
+      }),
+    goWithout,
+  );
 }
 
 async function refreshReports(): Promise<void> {
@@ -216,8 +244,11 @@ function startOver(): void {
   visit.value = null;
 }
 
+/** Whether the list can be sorted by distance yet. */
+export const sorted = computed(() => origin.value !== null && streets.value !== 'waiting');
+
 export const ranked = computed<Ranked[]>(() =>
-  origin.value ? rank(places.value, origin.value, filters.value, clock.value) : [],
+  origin.value && sorted.value && streets.value ? rank(places.value, origin.value, filters.value, clock.value) : [],
 );
 
 export const choice = computed(() =>
@@ -238,14 +269,15 @@ export const phase = computed<Phase>(() => {
   if (locating.value === 'busy' && !origin.value) return 'locating';
   if (locating.value !== 'busy' && locating.value !== 'idle') return 'problem';
   if (!origin.value) return 'idle';
-  if (!file.value) return fileFailed.value ? 'failed' : 'locating';
+  if (!file.value && fileFailed.value) return 'failed';
+  if (!file.value || !sorted.value) return 'locating';
   if (choice.value.main) return 'answer';
   return ranked.value.length ? 'none' : 'empty';
 });
 
 /** One place, with its opening and, when we know where they are, the walk. */
 export function lookAt(place: Place): Listed & { walk?: Ranked['walk'] } {
-  const here = origin.value;
+  const here = sorted.value && streets.value ? origin.value : null;
   return { place, open: openOf(place), ...(here && { walk: walkBetween(here, place) }) };
 }
 
@@ -286,7 +318,7 @@ export interface Group {
 
 /** The list under the sign: nearest first, or by borough when there is no "near" yet. */
 export const groups = computed<Group[]>(() => {
-  if (origin.value) {
+  if (sorted.value) {
     const main = choice.value.main?.place.id;
     const rows = ranked.value.filter((one) => one.place.id !== main);
     return rows.length ? [{ borough: null, rows }] : [];
@@ -299,7 +331,7 @@ export const groups = computed<Group[]>(() => {
 });
 
 export const total = computed(() =>
-  origin.value ? ranked.value.length : groups.value.reduce((sum, group) => sum + group.rows.length, 0),
+  sorted.value ? ranked.value.length : groups.value.reduce((sum, group) => sum + group.rows.length, 0),
 );
 
 export function chooseHit(hit: SearchHit): void {
@@ -462,6 +494,7 @@ export function start(): void {
   addEventListener('online', () => {
     online.value = true;
     if (fileFailed.peek()) void loadList();
+    if (streets.peek() === 'without') getStreets();
   });
   addEventListener('offline', () => {
     online.value = false;
@@ -491,9 +524,13 @@ export function start(): void {
   }
   effect(() => {
     document.documentElement.dataset.theme = dark.value ? 'dark' : 'light';
+    // The strip above the page, where the clock is.
+    const strip = document.querySelector('meta[name="theme-color"]');
+    strip?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
   });
 
   void loadList();
+  getStreets();
   void refreshReports();
 
   if (at) lookFrom({ ...at, from: 'link' });

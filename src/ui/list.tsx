@@ -1,7 +1,7 @@
 import { effect, signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { relax } from '../app/answer.ts';
-import { area, factLine, number, status, walkText } from '../app/format.ts';
+import { factLine, number, status, walkText } from '../app/format.ts';
 import { isPlain } from '../app/links.ts';
 import { go, link } from '../app/router.ts';
 import {
@@ -12,6 +12,7 @@ import {
   findNearest,
   groups,
   mapBearing,
+  sorted as near,
   origin,
   setFilters,
   total,
@@ -68,7 +69,7 @@ function Row({ place, open, walk }: RowProps) {
           <Icon name={said.icon} size={18} />
           <span>{said.text}</span>
         </span>
-        {!walk && place.hood !== place.borough && <span class="row__area">{area(place)}</span>}
+        {!walk && place.hood !== place.borough && <span class="row__area">{place.hood}</span>}
         {what && <span class="row__facts">{what}</span>}
       </a>
     </li>
@@ -104,7 +105,7 @@ export function List() {
   const more = useRef<HTMLDivElement>(null);
   const all = groups.value;
   const count = total.value;
-  const here = origin.value;
+  const here = near.value;
   const rest = here ? all.reduce((sum, group) => sum + group.rows.length, 0) : count;
   let left = rowsShown.value;
 
