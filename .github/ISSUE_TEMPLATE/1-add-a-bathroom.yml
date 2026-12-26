@@ -1,0 +1,100 @@
+# The app opens this form with fields already filled in, by id (src/lib/reports.ts), and a script reads the answers back
+# by label (scripts/repo/forms.ts). If you change an id or a label here, change it there too. A test checks both.
+name: Add a bathroom
+description: A free bathroom that is missing. Two minutes, no code.
+title: "Add: "
+labels: ["data", "new place"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. It counts if anyone can use it without buying anything, and it is in the five boroughs.
+  - type: input
+    id: name
+    attributes:
+      label: Name of the place
+      placeholder: Jefferson Market Library
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Address or cross streets
+      placeholder: 425 6th Ave at W 10th St, Manhattan
+    validations:
+      required: true
+  - type: input
+    id: pin
+    attributes:
+      label: Latitude and longitude
+      description: The app fills this in. In Google Maps, press and hold the spot and copy the two numbers.
+      placeholder: 40.7346, -73.9991
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of place
+      options:
+        - Park, playground or beach
+        - Library
+        - Public plaza
+        - Station or terminal
+        - Public building, museum or visitor center
+        - Mall, market or store
+        - Unit on the street
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: What do you have to do to get in?
+      options:
+        - Just walk in
+        - Ask staff, or ask for a key
+        - Unlock it with a phone
+        - Go through a security check
+        - Be inside the turnstiles
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you find it once you are there?
+      placeholder: Third floor, past the elevators. Ask at the desk for the key.
+    validations:
+      required: true
+  - type: textarea
+    id: hours
+    attributes:
+      label: When is it open?
+      description: One line for each set of days. Write "Not sure" if you don't know.
+      placeholder: |
+        Mon-Fri 8 AM-6 PM
+        Sat 10 AM-4 PM
+        Sun closed
+    validations:
+      required: true
+  - type: checkboxes
+    id: facts
+    attributes:
+      label: What did you see there?
+      description: Tick only what you saw.
+      options:
+        - label: Step-free from the street
+        - label: Changing table
+        - label: All-gender restroom
+        - label: Free pads or tampons
+  - type: textarea
+    id: proof
+    attributes:
+      label: How do we know?
+      description: A link to an official page or the place's own site, or the day you used it. A photo of the sign helps.
+      placeholder: https://... or "I used it on November 3"
+    validations:
+      required: true
+  - type: checkboxes
+    id: free
+    attributes:
+      label: Is it free?
+      options:
+        - label: Anyone can use it without buying anything, paying a fee or holding a ticket
+          required: true

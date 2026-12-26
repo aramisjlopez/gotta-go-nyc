@@ -1,0 +1,22 @@
+name: An idea
+description: Something the app should do, or do better.
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What were you trying to do?
+      description: The moment you needed it, more than the feature itself.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would have helped?
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I would like to build this

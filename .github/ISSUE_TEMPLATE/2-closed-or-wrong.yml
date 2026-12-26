@@ -1,0 +1,52 @@
+# The app opens this form with fields already filled in, by id (src/lib/reports.ts), and a script reads the answers back
+# by label (scripts/repo/forms.ts). If you change an id or a label here, change it there too. A test checks both.
+name: Closed or wrong
+description: A bathroom on the map is closed, gone, not free, or has a wrong detail. No code.
+title: "Fix: "
+labels: ["data", "closed or wrong"]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Which bathroom?
+      placeholder: Bryant Park
+    validations:
+      required: true
+  - type: input
+    id: place_id
+    attributes:
+      label: Place ID
+      description: The app fills this in. It is the last part of the place's link, after /place/.
+      placeholder: bryant-park
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What is wrong?
+      options:
+        - It is closed for now
+        - It is gone for good
+        - The hours are wrong
+        - It needs a purchase, a fee or a ticket
+        - The pin is in the wrong spot
+        - How to get in is wrong
+        - Another detail is wrong
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What did you see, and when?
+      placeholder: Locked on Saturday, December 5 at 2 PM. A sign says closed for repairs until spring.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What should it say instead?
+      description: The right hours, the right spot, the right way in. Leave it empty if you don't know.
+      placeholder: Mon-Fri 8 AM-4 PM
+  - type: textarea
+    id: proof
+    attributes:
+      label: Is there a link or a photo?
+      description: An official page, the place's own site, or a photo of the sign. It helps us fix this faster.
