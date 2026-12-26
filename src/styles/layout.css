@@ -102,8 +102,9 @@ html[data-layout="page"] .bar::before,
   box-shadow: var(--shadow-2);
 }
 
+/* The caret already says where you are; the frame only has to agree. */
 .field:focus-within {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--ink);
   outline-offset: -1px;
 }
 
@@ -130,6 +131,11 @@ html[data-layout="page"] .bar::before,
 
 .field__input:focus-visible {
   outline: none;
+}
+
+.field__still {
+  color: var(--ink-2);
+  font-size: 1.0625rem;
 }
 
 .field__input::placeholder {
@@ -191,7 +197,6 @@ html[data-layout="page"] .bar::before,
   background: var(--surface);
   color: var(--ink);
   font-size: var(--text-label);
-  font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
@@ -241,6 +246,17 @@ html[data-layout="page"] .bar::before,
 
 .stage:focus-visible {
   outline: none;
+}
+
+/* The first screen before any code runs (index.html): the sheet simply rests on the bottom. */
+.stage--still {
+  display: grid;
+  align-content: end;
+  overflow: hidden;
+}
+
+.stage--still .sheet {
+  min-height: 0;
 }
 
 /* The empty stretch above the sheet. Touches go through it to the map. */
@@ -309,7 +325,8 @@ html[data-full] .sign {
 
 .controls {
   position: absolute;
-  inset-block-end: calc(100% + var(--s3));
+  /* The map writes its credits in one line right above the sheet. */
+  inset-block-end: calc(100% + 2.5rem);
   inset-inline-end: calc(var(--safe-right) + var(--s3));
   display: grid;
   gap: var(--s2);
@@ -463,8 +480,8 @@ html[data-layout="page"] .only-sheet {
     box-shadow: inset 0 0 0 1.5px var(--line-2);
   }
 
-  /* Two rows instead of three. */
-  .chips .chip:not(.chip--all) .icon {
+  /* Words alone, so five filters and the button for the rest fit in two rows. */
+  .chips .chip:not(.chip--all, [aria-pressed="true"]) .icon {
     display: none;
   }
 
@@ -491,6 +508,10 @@ html[data-layout="page"] .only-sheet {
     display: revert;
   }
 
+  .stage--still {
+    align-content: start;
+  }
+
   .stage__gap,
   .handle,
   .only-sheet {
@@ -513,8 +534,8 @@ html[data-layout="page"] .only-sheet {
 
   .controls {
     position: fixed;
-    inset-block-end: calc(var(--safe-bottom) + var(--s6));
-    inset-inline-end: calc(var(--safe-right) + var(--s4));
+    inset-block-end: calc(var(--safe-bottom) + 3.25rem);
+    inset-inline-end: calc(var(--safe-right) + var(--s6));
   }
 
   .menu-button:hover,

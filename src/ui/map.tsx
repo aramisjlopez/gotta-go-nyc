@@ -1,11 +1,9 @@
 import { computed, effect, signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { status } from '../app/format.ts';
 import { go, route } from '../app/router.ts';
 import { covered, layout, snap, snapTo, wide } from '../app/sheet.ts';
 import {
   choice,
-  clock,
   dark,
   findNearest,
   fix,
@@ -40,8 +38,6 @@ export function retryMap(): void {
 }
 
 const pins = computed<MapPin[]>(() => {
-  const m = t();
-  const now = clock.value;
   const main = choice.value.main;
   const rows = groups.value.flatMap((group) => group.rows);
   return (main ? [main, ...rows] : rows).map(({ place, open }) => ({
@@ -50,7 +46,7 @@ const pins = computed<MapPin[]>(() => {
     lon: place.lon,
     kind: place.kind,
     state: open.state,
-    label: m.map.pin(place.name, status(open, now).text),
+    label: place.name,
   }));
 });
 
@@ -73,9 +69,13 @@ const padding = computed<Padding>(() => {
 const barHeight = () => document.querySelector<HTMLElement>('.bar')?.offsetHeight ?? 0;
 const panelWidth = () => document.querySelector<HTMLElement>('.stage')?.offsetWidth ?? 0;
 
+/** Once someone moves the map it is theirs, until the subject changes. */
+let theirs = false;
+
 function connect(map: MapHandle): () => void {
   let drawn = '';
   let aimed = '';
+  let room = '';
   const stops = [
     effect(() => {
       // The list is rebuilt every minute; the pins only change when a door opens or shuts.
@@ -92,15 +92,18 @@ function connect(map: MapHandle): () => void {
     effect(() => map.setTheme(dark.value ? 'dark' : 'light')),
     effect(() => map.setMode(mapMode.value)),
     effect(() => map.setPicking(picking.value !== null)),
-    effect(() => map.setPadding(padding.value)),
     effect(() => {
-      // Move only when the subject changes, never because a reading sharpened by a few meters.
+      // Move when the subject changes or the sheet covers more of it, never because a reading sharpened by a few meters.
       const place = placeOf(selected.value);
       const here = origin.value;
       const added = route.value.view === 'add' ? newPin.value : null;
       const key = `${place?.id ?? ''} ${here ? here.from + (here.label ?? '') : ''} ${added ? 'pin' : ''}`;
-      if (key === aimed) return;
+      const around = Object.values(padding.value).map(Math.round).join();
+      map.setPadding(padding.value);
+      if (key === aimed && (theirs || around === room)) return;
       aimed = key;
+      room = around;
+      theirs = false;
       if (added) map.focus(added);
       else if (place && here) map.fit([here, place]);
       else if (place) map.focus(place, 16);
@@ -144,8 +147,9 @@ export function MapView() {
               go({ view: 'place', id }, { replace: route.peek().view === 'place' });
             } else if (route.peek().view === 'home' && snap.peek() !== 'peek') snapTo('peek');
           },
-          onMove(view) {
+          onMove(view, byUser) {
             mapBearing.value = view.bearing;
+            if (byUser) theirs = true;
           },
           onPick(at) {
             if (route.peek().view === 'add') newPin.value = at;

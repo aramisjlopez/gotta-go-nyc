@@ -327,7 +327,6 @@ svg {
 
 .chip small {
   color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
 

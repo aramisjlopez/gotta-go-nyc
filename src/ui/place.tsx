@@ -1,12 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import { access, area, date, timeOfDay, weekday } from '../app/format.ts';
 import { directions, fixLink, MAPS_NAMES, mapsApps, share } from '../app/links.ts';
-import { canPoint, startPointing } from '../app/point.ts';
 import { route } from '../app/router.ts';
-import { clock, file, mine, origin, placeOf, report } from '../app/store.ts';
+import { clock, file, mine, placeOf, report } from '../app/store.ts';
 import { type DayRow, nextDays, sameEveryDay } from '../app/week.ts';
 import { locale, t } from '../i18n/index.ts';
 import { DAWN, DUSK, type Hours, type Place, type ReportKind, type Span } from '../lib/types.ts';
+import { calm } from './arrow.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { KIND_ICONS } from './kinds.ts';
 
@@ -176,13 +176,16 @@ const REPORTS: [ReportKind, IconName][] = [
   ['wrong', 'flag'],
 ];
 
-function Report({ id }: { id: string }) {
+function Report({ place }: { place: Place }) {
   const m = t().reports;
+  const { id } = place;
   const sent = mine.value[id];
   const answer = sent && sent.result !== 'sending' ? m[sent.result] : null;
   return (
     <section class="part" aria-labelledby="report-title">
-      <h2 id="report-title">{m.title}</h2>
+      <h2 id="report-title" tabIndex={-1}>
+        {m.title}
+      </h2>
       <p class="part__hint">{m.hint}</p>
       <div class="report">
         {REPORTS.map(([kind, icon]) => {
@@ -205,6 +208,13 @@ function Report({ id }: { id: string }) {
       <p class="report__said" role="status">
         {answer}
       </p>
+      {sent?.result === 'failed' && (
+        <p class="report__else">
+          <a href={fixLink(place)} target="_blank" rel="noopener">
+            {m.github}
+          </a>
+        </p>
+      )}
     </section>
   );
 }
@@ -247,6 +257,13 @@ function Sources({ place }: { place: Place }) {
   );
 }
 
+/** Down to the four buttons, for anyone who came here to say it was shut. */
+function toReports(): void {
+  const title = document.getElementById('report-title');
+  title?.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+  title?.focus({ preventScroll: true });
+}
+
 /** Everything about one place, below the sign. */
 export function Details() {
   const m = t();
@@ -256,12 +273,6 @@ export function Details() {
   return (
     <article class="details" aria-label={place.name}>
       <div class="ways">
-        {canPoint() && origin.value && (
-          <button type="button" onClick={startPointing}>
-            <Icon name="compass" />
-            <span>{m.answer.pointMe}</span>
-          </button>
-        )}
         <a href={directions(place, other)} target="_blank" rel="noopener">
           <Icon name="map-trifold" />
           <span>{MAPS_NAMES[other]}</span>
@@ -269,6 +280,10 @@ export function Details() {
         <button type="button" onClick={() => void share(place)}>
           <Icon name="share-network" />
           <span>{m.place.share}</span>
+        </button>
+        <button type="button" onClick={toReports}>
+          <Icon name="flag" />
+          <span>{m.place.report}</span>
         </button>
       </div>
 
@@ -282,7 +297,7 @@ export function Details() {
         {place.hours ? <Timetable hours={place.hours} /> : <p class="part__hint">{m.place.hoursUnknown}</p>}
       </section>
 
-      <Report id={place.id} />
+      <Report place={place} />
       <Inside place={place} />
       {place.subway && place.subway.length > 0 && <Subway stations={place.subway} />}
       <Sources place={place} />

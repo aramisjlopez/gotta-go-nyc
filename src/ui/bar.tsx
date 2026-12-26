@@ -4,6 +4,7 @@ import { active, type Toggle } from '../app/answer.ts';
 import { date } from '../app/format.ts';
 import { isPlain } from '../app/links.ts';
 import { go, link, open, overlay, route } from '../app/router.ts';
+import { wide } from '../app/sheet.ts';
 import { filters, mapMode, mapStatus, online, setFilters, staleSince, updateReady } from '../app/store.ts';
 import { t } from '../i18n/index.ts';
 import { BRAND, Lockup } from './brand.tsx';
@@ -23,24 +24,27 @@ function Chips() {
   const m = t().filters;
   const now = filters.value;
   const count = active(now) + (now.insideFare ? 1 : 0);
+  const all = (
+    <button
+      type="button"
+      class="chip chip--all"
+      aria-pressed={count > 0}
+      aria-haspopup="dialog"
+      onClick={() => open('filters')}
+    >
+      <Icon name="sliders-horizontal" size={20} />
+      <span>{m.title}</span>
+      {count > 0 && (
+        <span class="chip__count">
+          <span aria-hidden="true">{count}</span>
+          <span class="sr">{m.on(count)}</span>
+        </span>
+      )}
+    </button>
+  );
   return (
     <fieldset class="chips" aria-label={m.title}>
-      <button
-        type="button"
-        class="chip chip--all"
-        aria-pressed={count > 0}
-        aria-haspopup="dialog"
-        onClick={() => open('filters')}
-      >
-        <Icon name="sliders-horizontal" size={20} />
-        <span>{m.title}</span>
-        {count > 0 && (
-          <span class="chip__count">
-            <span aria-hidden="true">{count}</span>
-            <span class="sr">{m.on(count)}</span>
-          </span>
-        )}
-      </button>
+      {!wide.value && all}
       {(Object.keys(TOGGLE_ICONS) as Toggle[]).map((key) => (
         <button
           type="button"
@@ -53,6 +57,7 @@ function Chips() {
           <span>{m[key]}</span>
         </button>
       ))}
+      {wide.value && all}
     </fieldset>
   );
 }

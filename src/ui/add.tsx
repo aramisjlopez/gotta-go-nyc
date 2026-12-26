@@ -1,14 +1,15 @@
 import { signal } from '@preact/signals';
 import type { RefObject } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
-import { addLink } from '../app/links.ts';
-import { back } from '../app/router.ts';
+import { useEffect, useState } from 'preact/hooks';
+import { closest } from '../app/answer.ts';
+import { addLink, isPlain } from '../app/links.ts';
+import { back, go, link } from '../app/router.ts';
 import { read, write } from '../app/storage.ts';
-import { locating, mapOn, picking } from '../app/store.ts';
+import { file, mapOn, picking, say } from '../app/store.ts';
 import { t } from '../i18n/index.ts';
 import { locate } from '../lib/device.ts';
 import { sendSuggestion } from '../lib/reports.ts';
-import type { LatLon } from '../lib/types.ts';
+import type { LatLon, Place } from '../lib/types.ts';
 import { Icon } from './icons.tsx';
 import { newPin } from './map.tsx';
 
@@ -23,6 +24,11 @@ const BLANK: Draft = { name: '', how: '', sure: false };
 const saved = read<(Draft & { pin?: LatLon | null }) | null>('draft', null);
 const draft = signal<Draft>({ ...BLANK, ...(saved && { name: saved.name, how: saved.how, sure: saved.sure }) });
 if (saved?.pin && !newPin.peek()) newPin.value = saved.pin;
+
+/** A pin this close to one of ours is most likely the same door. */
+const SAME_DOOR = 60;
+/** Any farther and "near" stops being true. */
+const NEAR = 800;
 
 type Problem = 'pin' | 'name' | 'how' | 'sure';
 const problems = signal<Problem[]>([]);
@@ -44,8 +50,10 @@ function check(): Problem[] {
   return wrong.filter((one) => one !== false);
 }
 
-async function send(event: Event): Promise<void> {
+async function send(event: SubmitEvent): Promise<void> {
   event.preventDefault();
+  // People never see this field. Programs that fill in every form they find do.
+  const website = String(new FormData(event.currentTarget as HTMLFormElement).get('website') ?? '');
   problems.value = check();
   const pin = newPin.value;
   if (problems.value.length || !pin) {
@@ -55,14 +63,33 @@ async function send(event: Event): Promise<void> {
   }
   state.value = 'sending';
   const { name, how } = draft.value;
-  state.value = await sendSuggestion({ lat: pin.lat, lon: pin.lon, name: name.trim(), how: how.trim() }).catch(
-    () => 'failed' as const,
-  );
+  const suggestion = { lat: pin.lat, lon: pin.lon, name: name.trim(), how: how.trim(), ...(website && { website }) };
+  state.value = await sendSuggestion(suggestion).catch(() => 'failed' as const);
   if (state.value !== 'failed') {
     draft.value = BLANK;
     newPin.value = null;
     write('draft', null);
   }
+}
+
+/** Better a "that one is here already" now than a duplicate for someone to sort out later. */
+function SameOne({ place }: { place: Place }) {
+  const m = t().add;
+  return (
+    <p class="where__same">
+      <span>{m.already(place.name)}</span>
+      <a
+        href={link({ view: 'place', id: place.id })}
+        onClick={(event) => {
+          if (!isPlain(event)) return;
+          event.preventDefault();
+          go({ view: 'place', id: place.id });
+        }}
+      >
+        {m.seeIt}
+      </a>
+    </p>
+  );
 }
 
 function Oops({ of }: { of: Problem }) {
@@ -78,13 +105,12 @@ function Oops({ of }: { of: Problem }) {
 export function Add({ top }: { top: RefObject<HTMLDivElement | null> }) {
   const m = t().add;
   const pin = newPin.value;
-  const mounted = useRef(false);
+  const [finding, setFinding] = useState(false);
 
   // While this page is open, a tap on the map puts the pin there.
   useEffect(() => {
     if (state.value !== 'failed') state.value = 'writing';
     picking.value = 'pin';
-    mounted.current = true;
     return () => {
       picking.value = null;
     };
@@ -124,16 +150,17 @@ export function Add({ top }: { top: RefObject<HTMLDivElement | null> }) {
 
   const bad = (which: Problem) => problems.value.includes(which);
   const useHere = async () => {
+    setFinding(true);
     try {
-      locating.value = 'busy';
       const { lat, lon } = await locate();
       newPin.value = { lat, lon };
     } catch {
-      // The map tap and the search field are both right there.
+      say(t().locate.problems.unavailable.title);
     } finally {
-      locating.value = 'idle';
+      setFinding(false);
     }
   };
+  const near = pin && closest(file.value?.places ?? [], pin);
 
   return (
     <form class="leaf form" noValidate onSubmit={(event) => void send(event)}>
@@ -167,13 +194,16 @@ export function Add({ top }: { top: RefObject<HTMLDivElement | null> }) {
         <div class="where" data-set={pin ? '' : undefined}>
           <Icon name={pin ? 'check-circle' : 'map-pin-plus'} />
           <div>
-            <p class="where__title">{pin ? m.set(`${pin.lat.toFixed(4)}, ${pin.lon.toFixed(4)}`) : m.where}</p>
+            <p class="where__title">
+              {pin ? (near && near.meters < NEAR ? m.setNear(near.place.name) : m.set) : m.where}
+            </p>
             <p class="where__hint">{pin && mapOn.value ? m.move : mapOn.value ? m.whereHint : m.whereHintNoMap}</p>
           </div>
-          <button type="button" class="btn" id="add-pin" disabled={locating.value === 'busy'} onClick={useHere}>
-            {m.here}
+          <button type="button" class="btn" id="add-pin" disabled={finding} onClick={useHere}>
+            {finding ? t().locate.busy : m.here}
           </button>
         </div>
+        {near && near.meters < SAME_DOOR && <SameOne place={near.place} />}
         <Oops of="pin" />
       </div>
 
@@ -224,6 +254,7 @@ export function Add({ top }: { top: RefObject<HTMLDivElement | null> }) {
         <span>{m.sure}</span>
       </label>
       <Oops of="sure" />
+      <input class="trap" type="text" name="website" tabIndex={-1} autocomplete="off" aria-hidden="true" />
 
       {state.value === 'failed' && (
         <p class="oops" role="alert">

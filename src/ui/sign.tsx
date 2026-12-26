@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { access, ago, area, away, distance, opens, status, TOO_FAR, walkParts } from '../app/format.ts';
+import { TOO_FAR } from '../app/answer.ts';
+import { access, ago, area, away, distance, opens, status, walkParts } from '../app/format.ts';
 import { directions, isPlain } from '../app/links.ts';
 import { canPoint, startPointing } from '../app/point.ts';
 import { go, link, open, route } from '../app/router.ts';
@@ -22,6 +23,7 @@ import {
   mapOn,
   nextNearest,
   openCount,
+  openFar,
   origin,
   phase,
   picking,
@@ -211,12 +213,19 @@ interface Words {
 function NoneOpen() {
   const m = t().answer;
   const first = firstToOpen.value;
+  const far = openFar.value;
   const when = first?.open.opensAt ? opens(first.open.opensAt, clock.value, 'short') : null;
   return (
     <Plain icon="clock" title={m.noneOpen} {...(first && when && { hint: m.opensFirst(first.place.name, when) })}>
       {first && (
         <button type="button" class="btn btn--sign" onClick={() => go({ view: 'place', id: first.place.id })}>
           <span>{first.place.name}</span>
+          <Icon name="caret-right" size={18} />
+        </button>
+      )}
+      {far && (
+        <button type="button" class="btn btn--sign" onClick={() => go({ view: 'place', id: far.place.id })}>
+          <span>{m.openFar(far.place.name, distance(far.walk.meters))}</span>
           <Icon name="caret-right" size={18} />
         </button>
       )}

@@ -17,7 +17,7 @@ import {
   type SearchHit,
 } from '../lib/types.ts';
 import type { MapMode, MapStatus } from '../map/index.ts';
-import { active, apart, byArea, choose, type Listed, opensFirst } from './answer.ts';
+import { active, apart, byArea, choose, type Listed, opensFirst, reachable } from './answer.ts';
 import { go, route } from './router.ts';
 import { read, write } from './storage.ts';
 
@@ -224,7 +224,11 @@ export const choice = computed(() =>
   choose(ranked.value, clock.value, { skipped: skipped.value, pinned: pinned.value }),
 );
 
+/** Two ways out when nothing close is open: wait for this one, or take a train to that one. */
 export const firstToOpen = computed(() => (choice.value.main ? null : opensFirst(ranked.value)));
+export const openFar = computed(() =>
+  choice.value.main ? null : (ranked.value.find((one) => reachable(one, clock.value)) ?? null),
+);
 
 export type Phase = 'idle' | 'picking' | 'locating' | 'problem' | 'answer' | 'none' | 'empty' | 'failed';
 

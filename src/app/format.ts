@@ -2,6 +2,7 @@ import { locale, t } from '../i18n/index.ts';
 import { newYork } from '../lib/hours.ts';
 import type { OpenNow, Place, Walk } from '../lib/types.ts';
 import type { IconName } from '../ui/icons.tsx';
+import { TOO_FAR } from './answer.ts';
 
 /** Making an `Intl` formatter is slow and using one is fast, so each is made once per language. */
 const made = new Map<string, unknown>();
@@ -113,9 +114,7 @@ export function parts(text: Intl.NumberFormatPart[]): { value: string; unit: str
   };
 }
 
-/** Past an hour nobody is walking it, so the sign says how far instead of how long. */
-export const TOO_FAR = 60;
-
+/** How long, or how far when it is too far to walk. */
 export function walkParts(walk: Walk): { value: string; unit: string } {
   if (walk.minutes >= TOO_FAR) {
     const miles = (walk.meters * FEET) / 5280;

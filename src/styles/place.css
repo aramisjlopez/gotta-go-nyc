@@ -140,9 +140,9 @@
 }
 
 .report .btn {
-  justify-content: flex-start;
-  min-height: 3.5rem;
-  text-align: start;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 4.5rem;
 }
 
 .report__said {
@@ -166,10 +166,6 @@
 
 .stations strong {
   font-weight: 650;
-}
-
-.stations__walk {
-  font-variant-numeric: tabular-nums;
 }
 
 .stations__lines {
@@ -199,7 +195,11 @@
   justify-content: space-between;
   gap: 0 var(--s4);
   min-height: 2.75rem;
-  border-block-end: 1px solid var(--line);
+  padding-block: 0.25rem;
+}
+
+.sources li + li {
+  border-block-start: 1px solid var(--line);
 }
 
 .sources a,

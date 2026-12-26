@@ -89,7 +89,6 @@
 
 .sign__count {
   color: var(--on-sign-2);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ------------------------------------------------------------------ the answer */
@@ -138,7 +137,6 @@
 
 .sign__num {
   font-size: var(--text-sign);
-  font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.045em;
 }
@@ -160,8 +158,8 @@
   display: grid;
   align-self: stretch;
   align-content: start;
-  justify-items: center;
-  margin-inline-end: -0.5rem;
+  justify-items: end;
+  margin-inline-end: -0.25rem;
 }
 
 .aside {

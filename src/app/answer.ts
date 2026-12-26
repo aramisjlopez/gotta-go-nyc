@@ -1,6 +1,9 @@
 import { matches } from '../lib/rank.ts';
 import type { Filters, LatLon, OpenNow, Place, PlaceKind, Ranked } from '../lib/types.ts';
 
+/** Minutes. Past an hour nobody is walking it, so it is never the answer, only something to know about. */
+export const TOO_FAR = 60;
+
 /** Still open when they get there. No published hours means no promise, so those are never the answer. */
 export function reachable({ open, walk }: Pick<Ranked, 'open' | 'walk'>, at: Date): boolean {
   if (open.state === 'maybe') return true;
@@ -22,12 +25,14 @@ export function choose(
   at: Date,
   { skipped = [], pinned = null }: { skipped?: readonly string[]; pinned?: string | null } = {},
 ): Choice {
-  const good = ranked.filter((one) => reachable(one, at) && !skipped.includes(one.place.id));
+  const good = ranked.filter(
+    (one) => one.walk.minutes < TOO_FAR && reachable(one, at) && !skipped.includes(one.place.id),
+  );
   const main = good.find((one) => one.place.id === pinned) ?? good[0] ?? null;
   return { main, next: good.find((one) => one !== main) ?? null };
 }
 
-/** When nothing is open: the place close by that opens first. */
+/** When nothing close is open: the place close by that opens first. */
 export function opensFirst(ranked: readonly Ranked[], maxMinutes = 45): Ranked | null {
   let best: Ranked | null = null;
   for (const one of ranked) {
@@ -96,19 +101,33 @@ export interface Listed {
   open: OpenNow;
 }
 
+/** "5th Avenue" before "125th Street", the way people count. */
+const byName = new Intl.Collator('en-US', { numeric: true });
+
 /** With no location there is no "nearest", so the list reads like a directory: borough, neighborhood, name. */
 export function byArea<T extends Listed>(rows: readonly T[]): { borough: Place['borough']; rows: T[] }[] {
   return BOROUGHS.map((borough) => ({
     borough,
     rows: rows
       .filter((row) => row.place.borough === borough)
-      .sort((a, b) => a.place.hood.localeCompare(b.place.hood) || a.place.name.localeCompare(b.place.name)),
+      .sort((a, b) => byName.compare(a.place.hood, b.place.hood) || byName.compare(a.place.name, b.place.name)),
   })).filter((group) => group.rows.length > 0);
 }
 
-/** Straight-line meters. Only for "did they move?", never shown to anyone. */
+/** Straight-line meters. For "did they move?" and "is it the same door?", never shown to anyone. */
 export function apart(a: LatLon, b: LatLon): number {
   const y = (b.lat - a.lat) * 111_195;
   const x = (b.lon - a.lon) * 111_195 * Math.cos((a.lat * Math.PI) / 180);
   return Math.hypot(x, y);
+}
+
+/** The place closest to a point, open or not. */
+export function closest(places: readonly Place[], at: LatLon): { place: Place; meters: number } | null {
+  let best: { place: Place; meters: number } | null = null;
+  for (const place of places) {
+    if (place.status === 'gone') continue;
+    const meters = apart(at, place);
+    if (!best || meters < best.meters) best = { place, meters };
+  }
+  return best;
 }

@@ -8,6 +8,7 @@ import { t } from '../i18n/index.ts';
 import type { SearchHit } from '../lib/types.ts';
 import { Icon, type IconName } from './icons.tsx';
 import { HIT_ICONS } from './kinds.ts';
+import { newPin } from './map.tsx';
 
 const typed = signal('');
 const found = signal<{ query: string; hits: SearchHit[] } | null>(null);
@@ -15,6 +16,8 @@ const recent = signal<SearchHit[]>(read<SearchHit[]>('recent', []));
 const cursor = signal(-1);
 
 const searching = computed(() => overlay.value === 'search');
+/** On the page for adding a bathroom, a search says where it is. */
+const adding = computed(() => route.value.view === 'add');
 
 /** What the field says when nobody is typing: the place they are looking around, if they chose one. */
 const resting = computed(() => (origin.value?.from === 'search' ? (origin.value.label ?? '') : ''));
@@ -31,7 +34,10 @@ function pick(hit: SearchHit): void {
   recent.value = [hit, ...recent.value.filter((one) => one.id !== hit.id)].slice(0, 6);
   write('recent', recent.value);
   leave();
-  chooseHit(hit);
+  if (adding.value && hit.type !== 'place') {
+    newPin.value = { lat: hit.lat, lon: hit.lon };
+    close();
+  } else chooseHit(hit);
 }
 
 function leave(): void {
@@ -47,10 +53,12 @@ const options = computed<Option[]>(() => {
     id: hit.id,
     icon,
     label: hit.label,
-    detail: hit.detail ?? m.search.types[hit.type],
+    detail: hit.detail?.replaceAll(' · ', ', ') ?? m.search.types[hit.type],
     run: () => pick(hit),
   });
   if (typed.value.trim()) return (found.value?.hits ?? []).map((hit) => asOption(hit, HIT_ICONS[hit.type]));
+  const asRecent = (hit: SearchHit) => asOption(hit, 'clock-counter-clockwise');
+  if (adding.value) return recent.value.filter((hit) => hit.type !== 'place').map(asRecent);
   const ways: Option[] = [
     {
       id: 'use-mine',
@@ -75,7 +83,7 @@ const options = computed<Option[]>(() => {
       },
     });
   }
-  return [...ways, ...recent.value.map((hit) => asOption(hit, 'clock-counter-clockwise'))];
+  return [...ways, ...recent.value.map(asRecent)];
 });
 
 /** The search code and its list of places load the first time someone goes near the field. */

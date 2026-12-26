@@ -75,6 +75,7 @@ const en = {
       `${name}. ${walk} walk, ${away}. ${status}. ${access}.`,
     noneOpen: 'Nothing close is open right now',
     opensFirst: (name: string, when: string) => `${name} opens first, ${when}.`,
+    openFar: (name: string, distance: string) => `Open now: ${name}, ${distance}`,
     showAnyway: 'See the closest ones',
     returned: 'Did you get in?',
     gotIn: 'Yes, it was open',
@@ -159,14 +160,13 @@ const en = {
   list: {
     more: 'More nearby',
     all: 'All bathrooms',
-    byArea: 'By neighborhood',
     byDistance: 'Sort by distance',
     total: (n: number) => count(n, { one: '# place', other: '# places' }),
     showMore: 'Show more',
     end: 'Know one that is missing?',
     emptyTitle: 'Nothing matches',
     emptyHint: 'No place in the city fits all of these at once.',
-    drop: (filter: string, n: number) => `Without "${filter}" (${count(n, { other: '#' })})`,
+    drop: (filter: string, n: number) => count(n, { other: `Drop "${filter}" and see #` }),
     clearAll: 'Clear all filters',
     failed: "The list didn't load",
     failedHint: 'Check your connection and try again.',
@@ -235,6 +235,7 @@ const en = {
     runBy: (operator: string) => `Run by ${operator}`,
     website: 'Website',
     share: 'Share',
+    report: 'Report',
     shareText: (name: string) => `${name}: a free bathroom in New York City`,
     copied: 'Link copied',
     fix: 'Correct this page',
@@ -252,6 +253,7 @@ const en = {
     sent: 'Thanks. The next person will see it.',
     queued: 'Saved. It goes out when you are back online.',
     failed: "That didn't go through. Try again in a minute.",
+    github: 'Or tell us on GitHub',
     /** What others said in the last day. */
     said: {
       open: (n: number) => count(n, { one: '1 person found it open', other: '# people found it open' }),
@@ -281,7 +283,6 @@ const en = {
   search: {
     label: 'Search a place or station',
     results: (n: number) => count(n, { zero: 'No results', one: '# result', other: '# results' }),
-    recent: 'Recent',
     forget: 'Clear recent searches',
     none: (query: string) => `Nothing found for "${query}"`,
     noneHint: 'Try a station, a neighborhood, a landmark or a ZIP code.',
@@ -301,10 +302,14 @@ const en = {
     intro: 'It has to be free, open to anyone, with nothing to buy.',
     where: 'Where is it?',
     whereHint: 'Tap the map on the door.',
-    whereHintNoMap: 'Stand by the door and use your location, or search the address at the top.',
+    whereHintNoMap: 'Search the address at the top, or use the button when you are there.',
     here: "I'm there now",
-    set: (area: string) => `Pin set: ${area}`,
+    set: 'The pin is set',
+    setNear: (place: string) => `The pin is near ${place}`,
     move: 'Tap the map again to move it.',
+    /** Shown when the pin lands on a place that is on the map already. */
+    already: (name: string) => `We already have ${name} here.`,
+    seeIt: 'Take a look',
     name: 'Name of the place',
     nameHint: 'What the sign says, or what people call it.',
     how: 'How do you get in?',
@@ -369,7 +374,6 @@ const en = {
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     north: 'Turn north up',
-    pin: (name: string, status: string) => `${name}, ${status}`,
   },
 
   notices: {
@@ -388,8 +392,6 @@ const en = {
     still: 'No compass on this device. Up is north.',
     waiting: 'Hold the phone flat and turn around once.',
     arrived: "You're here",
-    arrivedHint: 'Look around for the door.',
-    done: 'Done',
   },
 
   keys: {
