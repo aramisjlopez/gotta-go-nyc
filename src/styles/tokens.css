@@ -1,0 +1,151 @@
+/*
+ * Design tokens. Every color, size, radius and duration in the app comes from here.
+ *
+ * The idea: in an airport, the thing that saves you is a black and yellow sign with an arrow. Yellow (`--go`) is
+ * kept for that one job: the way to the restroom. It is never decoration. See docs/DESIGN.md.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --surface-3: #e8eaee;
+  --line: #dee1e6;
+  --line-2: #c6cbd2;
+  --scrim: rgb(13 15 18 / 45%);
+
+  /* Text */
+  --ink: #15171a;
+  --ink-2: #474d56;
+  --ink-3: #626973;
+
+  /* The sign */
+  --sign: #121316;
+  --on-sign: #ffffff;
+  --on-sign-2: #bcc2ca;
+  --go: #ffc91f;
+  --go-press: #f0b800;
+  --on-go: #121316;
+
+  /* Status. Always with an icon or words, never color alone. */
+  --open: #0a7a3b;
+  --open-wash: #e2f5e9;
+  --soon: #a34200;
+  --soon-wash: #fff0e2;
+  --shut: #b3261e;
+  --shut-wash: #fdecea;
+  --unsure: #59606a;
+  --unsure-wash: #eef0f3;
+
+  /* You, on the map */
+  --you: #1f6feb;
+  --focus: #1f6feb;
+
+  --shadow-1: 0 1px 2px rgb(16 18 22 / 10%), 0 1px 1px rgb(16 18 22 / 6%);
+  --shadow-2: 0 2px 6px rgb(16 18 22 / 12%), 0 8px 24px -8px rgb(16 18 22 / 22%);
+  --shadow-3: 0 -2px 24px rgb(16 18 22 / 14%), 0 16px 48px -12px rgb(16 18 22 / 30%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d0e10;
+  --surface: #16181b;
+  --surface-2: #1f2226;
+  --surface-3: #2a2e33;
+  --line: #2b2f35;
+  --line-2: #434952;
+  --scrim: rgb(0 0 0 / 62%);
+
+  --ink: #f2f3f5;
+  --ink-2: #b9bfc7;
+  --ink-3: #969da7;
+
+  --sign: #24272c;
+  --on-sign: #ffffff;
+  --on-sign-2: #bcc2ca;
+  --go: #ffcc2e;
+  --go-press: #ffd95c;
+  --on-go: #121316;
+
+  --open: #4cd988;
+  --open-wash: #12301f;
+  --soon: #ffa45c;
+  --soon-wash: #38230f;
+  --shut: #ff8a80;
+  --shut-wash: #3a1a18;
+  --unsure: #a6adb7;
+  --unsure-wash: #262a2f;
+
+  --you: #5a9bff;
+  --focus: #7db0ff;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 50%);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / 45%), 0 8px 24px -8px rgb(0 0 0 / 70%);
+  --shadow-3: 0 -2px 24px rgb(0 0 0 / 45%), 0 16px 48px -12px rgb(0 0 0 / 80%);
+}
+
+:root {
+  --font:
+    "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+
+  /* Type. 16px is the floor for anything you read, 13px for labels. */
+  --text-label: 0.8125rem;
+  --text-small: 0.9375rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: 1.375rem;
+  --text-head: 1.75rem;
+  --text-sign: 3.25rem;
+
+  /* Space, in steps of 4 */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.25rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --s10: 2.5rem;
+  --s12: 3rem;
+
+  --r1: 8px;
+  --r2: 12px;
+  --r3: 16px;
+  --r4: 22px;
+  --r-full: 999px;
+
+  /* The smallest thing a thumb has to hit */
+  --tap: 48px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --t1: 120ms;
+  --t2: 200ms;
+  --t3: 320ms;
+
+  /* Layers */
+  --z-map: 0;
+  --z-controls: 10;
+  --z-sheet: 20;
+  --z-bar: 30;
+  --z-dialog: 40;
+  --z-toast: 50;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t1: 0.01ms;
+    --t2: 0.01ms;
+    --t3: 0.01ms;
+  }
+}
