@@ -326,8 +326,8 @@ const es: Messages = {
     lead: 'Gotta Go NYC encuentra el baño más cercano que puedes usar gratis, sin comprar nada.',
     checkTitle: 'Cómo lo sabemos',
     check: [
-      'Empezamos con las listas de la ciudad, las bibliotecas y las agencias de transporte. Después revisamos horarios, cierres de invierno y reparaciones con quienes manejan cada lugar.',
-      'Cuando no sabemos algo, la página lo dice. Nunca adivinamos.',
+      'Empezamos con las listas de la ciudad, las bibliotecas y la MTA. Después comparamos los cierres de invierno, las reparaciones y los feriados con lo que publican el Departamento de Parques y las bibliotecas.',
+      'Cuando no sabemos algo, la página lo dice.',
       'Lo que la gente avisa aparece en el lugar de inmediato y se borra después de uno o dos días.',
     ],
     fresh: (date) => `La lista se actualizó por última vez el ${date}.`,

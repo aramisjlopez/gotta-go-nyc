@@ -16,8 +16,8 @@ The same files are at `https://gottagonyc.pages.dev/data/`. Any page may load th
 **Be kind to it.** The list changes once a day at most. Keep a copy, look at `version.json` first, and download the list only
 when `generated` is newer than yours.
 
-**License.** [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), because some rows come from
-OpenStreetMap. Use it for anything. Say where it comes from, and share a changed list under the same license.
+**License.** [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), the one OpenStreetMap uses. Use it
+for anything. Say where it comes from, and share a changed list under the same license.
 [data/LICENSE.md](../data/LICENSE.md) has a line you can copy and the terms of each source.
 
 ### One place

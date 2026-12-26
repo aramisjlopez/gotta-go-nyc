@@ -6,14 +6,48 @@
  *   and the holidays;
  * - the city's list of public computer centers, which has every branch of all three systems with its hours.
  *
- * The websites of the New York and Queens systems turn programs away, so for them the city's data is all there is.
+ * The websites of the New York and Queens systems turn programs away, so their weekly hours are the city's, and the days
+ * they announced as closed are typed in below.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import type { Hours, Week } from '../../../src/lib/types.ts';
+import type { Hours, SourceId, Span, Week } from '../../../src/lib/types.ts';
 import type { Audit, Draft } from '../lib/draft.ts';
 import { dataset, download, downloadJson } from '../lib/fetch.ts';
 import { parseHours } from '../lib/hours-text.ts';
 import { bare, daysBetween, tidyAddress } from '../lib/text.ts';
+import { holidays } from './city.ts';
+
+/**
+ * What the New York and Queens systems announced on their own pages. A list of times holds for every branch, a number is
+ * the minute of the day when all of them close early. Add the new year here when they announce it, and change `checked`.
+ *
+ * Public holidays that are not announced yet count as closed: a locked door is worse than a library we left out.
+ */
+export const ANNOUNCED: Record<
+  string,
+  { id: SourceId; name: string; url: string; checked: string; days: Record<string, Span[] | number> }
+> = {
+  'New York Public Library': {
+    id: 'nypl',
+    name: 'New York Public Library closings',
+    url: 'https://www.nypl.org/help/closings',
+    checked: '2026-12-25',
+    days: { '2026-12-31': 780, '2027-01-01': [] },
+  },
+  'Queens Public Library': {
+    id: 'qpl',
+    name: 'Queens Public Library holiday schedule',
+    url: 'https://www.queenslibrary.org/aux/holiday-schedules',
+    checked: '2026-12-25',
+    days: {
+      '2026-12-26': [],
+      '2026-12-31': [[600, 780]],
+      '2027-01-01': [],
+      '2027-01-02': [],
+      '2027-01-03': [],
+    },
+  },
+};
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
@@ -133,6 +167,14 @@ export function applyLibrary(draft: Draft, libraries: Libraries, audit: Audit): 
     if (draft.status !== 'open' && MOVED[key]) draft.statusNote = MOVED[key];
     return;
   }
+  applyHours(draft, center, audit);
+  const system = ANNOUNCED[draft.operator ?? ''];
+  if (!draft.hours || !system) return;
+  draft.hours = withAnnounced(draft.hours, draft.operator ?? '', libraries.checked);
+  draft.sources.push({ id: system.id, url: system.url, checked: system.checked });
+}
+
+function applyHours(draft: Draft, center: { week: Week } | undefined, audit: Audit): void {
   if (!center) return;
   if (!draft.hours) {
     if (draft.status === 'open') {
@@ -189,6 +231,25 @@ export function withClosings(hours: Hours, days: string[]): Hours {
   const closed = days.filter((day) => (hours.week[weekday(day)]?.length ?? 0) > 0);
   if (closed.length === 0) return hours;
   return { ...hours, dates: { ...hours.dates, ...Object.fromEntries(closed.map((day) => [day, []])) } };
+}
+
+/** Adds the announced days and the coming public holidays, leaving out the days that are closed anyway. */
+export function withAnnounced(hours: Hours, system: string, today: string): Hours {
+  const announced = ANNOUNCED[system];
+  if (!announced) return hours;
+  const days: Record<string, Span[] | number> = Object.fromEntries(holidays(today).all.map((day) => [day, []]));
+  Object.assign(days, announced.days);
+  const dates: Record<string, Span[]> = {};
+  for (const day of Object.keys(days).sort()) {
+    const usual = hours.week[new Date(`${day}T12:00:00Z`).getUTCDay()] ?? [];
+    if (day < today || usual.length === 0) continue;
+    const what = days[day] as Span[] | number;
+    dates[day] =
+      typeof what === 'number'
+        ? usual.filter(([open]) => open < what).map(([open, close]): Span => [open, Math.min(close, what)])
+        : what;
+  }
+  return { ...hours, dates: { ...hours.dates, ...dates } };
 }
 
 /** How old the weekly hours may get before the build complains. */

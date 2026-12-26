@@ -51,7 +51,7 @@ longer than a day or two: closed for construction, gone for good, wrong hours, w
    request that names you.
 3. The pull request is merged, and the open data feed and the app pick it up the same day.
 
-The rest of the list comes straight from the city, the MTA and the three library systems, and is refreshed every day.
+The rest of the list comes straight from the city, the MTA and the libraries, and is refreshed every day.
 [docs/DATA.md](docs/DATA.md) says how, and which source wins when two of them disagree.
 
 ## 3. Build something
@@ -77,9 +77,8 @@ npm run dev
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) is one page and tells you where everything lives.
 
-**Looking for something to do?** Start with a
-[good first issue](https://github.com/aramisjlopez/gotta-go-nyc/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). For anything bigger than an
-afternoon, [open an idea](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=4-idea.yml) first, so nobody builds the same thing twice.
+**Looking for something to do?** Start with [what is still missing](README.md#what-is-still-missing). For anything bigger
+than an afternoon, [open an idea](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=4-idea.yml) first, so nobody builds the same thing twice.
 
 **What makes a pull request easy to merge**
 

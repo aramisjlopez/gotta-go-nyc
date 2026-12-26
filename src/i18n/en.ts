@@ -341,8 +341,8 @@ const en = {
     lead: 'Gotta Go NYC finds the nearest bathroom you can use for free, with nothing to buy.',
     checkTitle: 'How we know',
     check: [
-      'We start with lists from the city, the libraries and the transit agencies. Then we check hours, winter closings and repairs against the people who run each place.',
-      "When we don't know something, the page says so. We never guess.",
+      'We start with lists from the city, the libraries and the MTA. Then we check winter closings, repairs and holidays against what the Parks Department and the libraries publish.',
+      "When we don't know something, the page says so.",
       'What people report shows up on the place right away and fades after a day or two.',
     ],
     fresh: (date: string) => `The list was last built on ${date}.`,

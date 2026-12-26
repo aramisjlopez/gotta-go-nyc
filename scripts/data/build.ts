@@ -19,7 +19,7 @@ import { daysBetween, latest, slug, tidyAddress, tidyName, todayInNewYork } from
 import { FIND, NAMES } from './names.ts';
 import { CITY_URL, cityDrafts, loadCity } from './sources/city.ts';
 import { loadHoods } from './sources/hoods.ts';
-import { applyLibrary, loadLibraries, SNAPSHOT, snapshotIsOld } from './sources/libraries.ts';
+import { ANNOUNCED, applyLibrary, loadLibraries, SNAPSHOT, snapshotIsOld } from './sources/libraries.ts';
 import { crossCheck, loadOsm, OSM_URL } from './sources/osm.ts';
 import { applyPark, buildingAt, loadParks, PARKS_URL } from './sources/parks.ts';
 import { loadStations, MTA_URL, stationDrafts } from './sources/transit.ts';
@@ -186,7 +186,8 @@ export async function build(now = new Date()): Promise<Built> {
   }
   places.sort((a, b) => (a.id < b.id ? -1 : 1));
 
-  const sources: PlacesFile['sources'] = [
+  const used = new Set(places.flatMap((place) => place.sources.map(({ id }) => id)));
+  const all: PlacesFile['sources'] = [
     {
       id: 'nyc-restrooms',
       name: 'Public Restrooms, NYC Open Data',
@@ -208,6 +209,13 @@ export async function build(now = new Date()): Promise<Built> {
       updated: libraries.checked,
       license: 'Facts only, linked to each branch page',
     },
+    ...Object.values(ANNOUNCED).map(({ id, name, url, checked }) => ({
+      id,
+      name,
+      url,
+      updated: checked,
+      license: 'Facts only',
+    })),
     {
       id: 'mta',
       name: 'MTA station amenities, data.ny.gov',
@@ -245,6 +253,8 @@ export async function build(now = new Date()): Promise<Built> {
       license: 'Open Database License (ODbL)',
     },
   ];
+  // OpenStreetMap is where we check the pins, also when no place comes from there.
+  const sources = all.filter(({ id }) => used.has(id) || id === 'osm');
   const same =
     before &&
     JSON.stringify(before.places.map(inOrder)) === JSON.stringify(places.map(inOrder)) &&

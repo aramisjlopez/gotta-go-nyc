@@ -22,11 +22,11 @@
 
 The first two take a minute and need no code.
 
-|                                                 |                                                                                                                                                                              |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **You know one we're missing**                  | [Add a bathroom](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=1-add-a-bathroom.yml)                                                                      |
-| **You found one closed, or something is wrong** | [Report a problem](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=2-closed-or-wrong.yml)                                                                   |
-| **You want to build something**                 | [Good first issues](https://github.com/aramisjlopez/gotta-go-nyc/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and the [contributing guide](CONTRIBUTING.md) |
+|                                                 |                                                                                                            |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **You know one we're missing**                  | [Add a bathroom](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=1-add-a-bathroom.yml)    |
+| **You found one closed, or something is wrong** | [Report a problem](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=2-closed-or-wrong.yml) |
+| **You want to build something**                 | [What is still missing](#what-is-still-missing) and the [contributing guide](CONTRIBUTING.md)              |
 
 ## What it does
 
@@ -34,8 +34,8 @@ The first two take a minute and need no code.
   shows a sign with an arrow, the minutes on foot and how to get in.
 - **Only free ones.** Nothing that needs a purchase, a ticket or a fee. Bathrooms past the turnstiles stay hidden unless
   you say you are already in the subway.
-- **Honest about closed.** Winter shutdowns, long repairs, holidays and early closings come from the city's own
-  inspection and library feeds. When the hours are not published, it says so.
+- **Honest about closed.** Winter shutdowns and long repairs come from Parks Department records, and holidays from the
+  libraries. When the hours are not published, it says so.
 - **Works underground.** After one visit, the list, the search and a simple map work with no connection.
 - **A 3D map that stays cool.** It draws only when something moves, and it turns itself flat on a slow phone.
 - **For everyone.** Filter by step-free access, changing tables, all-gender rooms and free period products. Keyboard,
@@ -44,17 +44,28 @@ The first two take a minute and need no code.
 
 ## Where the information comes from
 
-| Source                                                                       | What we take from it                                                                  |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [NYC Open Data: Public Restrooms](https://data.cityofnewyork.us/d/i7jb-7jku) | The city's list: places, access, amenities                                            |
-| [NYC Parks inspections](https://data.cityofnewyork.us/d/9byw-znpj)           | Which park bathrooms are shut for winter or repairs, and how the last inspection went |
-| Brooklyn, New York and Queens public libraries                               | Today's real opening hours                                                            |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright)                     | Pins to check against, and free places the city list misses                           |
-| The venues' own websites                                                     | Indoor places anyone may use, each with a link and the date we read it                |
-| People like you                                                              | New places, closings and corrections                                                  |
+| Source                                                                                                                            | What we take from it                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [NYC Open Data: Public Restrooms](https://data.cityofnewyork.us/d/i7jb-7jku)                                                      | The city's list: places, hours, access, amenities                                     |
+| [NYC Parks records](https://data.cityofnewyork.us/d/9byw-znpj)                                                                    | Which park bathrooms are shut for winter or repairs, and how the last inspection went |
+| [Brooklyn Public Library](https://www.bklynlibrary.org/locations)                                                                 | Hours of each branch, holidays, branches shut for repairs                             |
+| [New York](https://www.nypl.org/help/closings) and [Queens](https://www.queenslibrary.org/aux/holiday-schedules) public libraries | The holidays they announce. Their weekly hours come from the city's list              |
+| [MTA station amenities](https://data.ny.gov/d/6yjv-fk7g)                                                                          | Bathrooms inside subway stations                                                      |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright)                                                                          | The map itself, and a second opinion on our pins                                      |
+| People like you                                                                                                                   | New places, closings and corrections                                                  |
 
-A robot reads the public feeds every day and refuses to publish when something looks off. How it all fits together, and
-what we found wrong along the way: [docs/DATA.md](docs/DATA.md) and [docs/AUDIT.md](docs/AUDIT.md).
+A robot reads the public feeds every day and refuses to publish when something looks off. How it all fits together:
+[docs/DATA.md](docs/DATA.md).
+
+## What is still missing
+
+Each of these is a good place to start.
+
+- **Indoor places the city does not list:** stores, food halls, museums and atriums that let anyone in. Each needs a link
+  or a visit as proof. None are in yet.
+- **Live hours for the New York and Queens libraries.** Theirs are the city's list from November 2026.
+- **Hours for the places that publish none.** The app says so on each of them.
+- **A closer look on real phones,** old ones above all.
 
 ## Use the data
 
@@ -101,8 +112,8 @@ docs/        how it works and why
 
 ## Licenses
 
-The code is [MIT](LICENSE). The data is under the [Open Database License](data/LICENSE.md), because some of it comes from
-OpenStreetMap. Map by [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from
+The code is [MIT](LICENSE). The data is under the [Open Database License](data/LICENSE.md), the one OpenStreetMap uses, so
+places can move between the two. Map by [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from
 [OpenStreetMap](https://www.openstreetmap.org/copyright). Type: Atkinson Hyperlegible Next, from the Braille Institute.
 Icons: [Phosphor](https://phosphoricons.com).
 

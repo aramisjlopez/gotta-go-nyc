@@ -8,7 +8,7 @@ import { slug, tidyAddress, tidyName } from '../../../scripts/data/lib/text.ts';
 import { branchHours, toMapped } from '../../../scripts/data/snapshots.ts';
 import { holidays, whyNotListed } from '../../../scripts/data/sources/city.ts';
 import { hoodName } from '../../../scripts/data/sources/hoods.ts';
-import { closingDays, withClosings } from '../../../scripts/data/sources/libraries.ts';
+import { closingDays, withAnnounced, withClosings } from '../../../scripts/data/sources/libraries.ts';
 import type { Place, PlacesFile } from '../../../src/lib/types.ts';
 
 const place = (id: string, more: Partial<Place> = {}): Place => ({
@@ -161,6 +161,27 @@ describe('holidays', () => {
     const html =
       '<p>All Brooklyn Public Library locations will be closed on the following holidays:</p><ul><li>Christmas Eve<br>Thursday, December 24, 2026</li><li>Christmas Day Friday, December 25, 2026</li><li>Juneteenth&nbsp;Friday, June 18, 2027</li></ul>';
     expect(closingDays(html)).toEqual(['2026-12-24', '2026-12-25', '2027-06-18']);
+  });
+
+  it('adds what the New York and Queens libraries announced', () => {
+    // Closed on Sunday, 10 AM to 6 PM on other days.
+    const week = [[], ...Array.from({ length: 6 }, () => [[600, 1080]])] as never;
+    const queens = withAnnounced({ week }, 'Queens Public Library', '2026-12-25').dates;
+    expect(queens).toMatchObject({ '2026-12-26': [], '2026-12-31': [[600, 780]], '2027-01-01': [], '2027-01-02': [] });
+    expect(queens).not.toHaveProperty('2027-01-03');
+    const manhattan = withAnnounced({ week }, 'New York Public Library', '2026-12-25').dates;
+    expect(manhattan).toMatchObject({ '2026-12-31': [[600, 780]], '2027-01-01': [] });
+    expect(manhattan).not.toHaveProperty('2026-12-26');
+  });
+
+  it('counts a public holiday they have not announced yet as closed', () => {
+    const week = [[], ...Array.from({ length: 6 }, () => [[600, 1080]])] as never;
+    for (const system of ['New York Public Library', 'Queens Public Library']) {
+      const { dates } = withAnnounced({ week }, system, '2026-12-25');
+      expect(dates?.['2027-01-18']).toEqual([]);
+      expect(dates?.['2027-02-15']).toEqual([]);
+    }
+    expect(withAnnounced({ week }, 'Brooklyn Public Library', '2026-12-25').dates).toBeUndefined();
   });
 
   it('does not repeat a day that is closed anyway', () => {

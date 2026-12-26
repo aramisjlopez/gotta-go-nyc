@@ -124,17 +124,18 @@ is real, use `--accept`.
 
 ## Where it comes from
 
-| Source                                                                                                                            | What we take from it                                                      |
-| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Public Restrooms](https://data.cityofnewyork.us/d/i7jb-7jku), NYC Open Data                                                      | The backbone: names, pins, hours, step-free access, changing tables       |
-| [Parks restrooms](https://data.cityofnewyork.us/d/9byw-znpj), inspections, supervisor visits and building outlines, NYC Open Data | Long closures, which ones shut in winter, exact pins, the last inspection |
-| [Public Computer Centers](https://data.cityofnewyork.us/d/sejx-2gn3), NYC Open Data                                               | A second list of library hours and addresses, to catch typing mistakes    |
-| [Brooklyn Public Library](https://www.bklynlibrary.org/locations)                                                                 | Weekly hours, holidays, branches closed for renovation                    |
-| [Station amenities](https://data.ny.gov/d/6yjv-fk7g), data.ny.gov                                                                 | Bathrooms inside subway stations                                          |
-| [Subway stations](https://data.ny.gov/d/39hk-dx4f), data.ny.gov                                                                   | The nearest stops                                                         |
-| [Neighborhood areas](https://data.cityofnewyork.us/d/9nt8-h7nd), NYC Open Data                                                    | Borough and neighborhood                                                  |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright)                                                                          | A check on our pins, and a few places no official list has                |
-| The venue's own website                                                                                                           | Terminals, stores, museums and atriums, one file each in `data/spots/`    |
+| Source                                                                                                                            | What we take from it                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [Public Restrooms](https://data.cityofnewyork.us/d/i7jb-7jku), NYC Open Data                                                      | The backbone: names, pins, hours, step-free access, changing tables                       |
+| [Parks restrooms](https://data.cityofnewyork.us/d/9byw-znpj), inspections, supervisor visits and building outlines, NYC Open Data | Long closures, which ones shut in winter, exact pins, the last inspection                 |
+| [Public Computer Centers](https://data.cityofnewyork.us/d/sejx-2gn3), NYC Open Data                                               | A second list of library hours and addresses, to catch typing mistakes                    |
+| [Brooklyn Public Library](https://www.bklynlibrary.org/locations)                                                                 | Weekly hours, holidays, branches closed for renovation                                    |
+| [Station amenities](https://data.ny.gov/d/6yjv-fk7g), data.ny.gov                                                                 | Bathrooms inside subway stations                                                          |
+| [Subway stations](https://data.ny.gov/d/39hk-dx4f), data.ny.gov                                                                   | The nearest stops                                                                         |
+| [Neighborhood areas](https://data.cityofnewyork.us/d/9nt8-h7nd), NYC Open Data                                                    | Borough and neighborhood                                                                  |
+| [New York](https://www.nypl.org/help/closings) and [Queens](https://www.queenslibrary.org/aux/holiday-schedules) public libraries | The days they announce as closed, typed in by hand in `scripts/data/sources/libraries.ts` |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright)                                                                          | A check on our pins, and a hint of what we miss                                           |
+| The venue's own website                                                                                                           | For places people add, one file each in `data/spots/`. None yet                           |
 
 ### What is left out, and why
 
@@ -161,6 +162,8 @@ They lean one way on purpose. Sending someone in a hurry to a locked door is wor
 - Most park bathrooms are listed as "8 AM to 4 PM, open later seasonally". The Parks Department does not publish the
   later closing time or the months. So from April to October the app says "open, probably" between 4 PM and dusk, and in
   the other months it says closed after 4 PM.
+- The websites of the New York and Queens libraries turn programs away. Their weekly hours are the city's, and a person
+  types in the holidays they announce. A public holiday they have not announced yet counts as closed.
 - Hours that a person had to interpret are listed with the reason in `scripts/data/lib/hours-text.ts`.
 - Walking times to the subway are the straight line times 1.27, the average detour on a street grid.
 
@@ -172,6 +175,6 @@ The files are open to everyone, no key needed:
 - `https://aramisjlopez.github.io/gotta-go-nyc/places.geojson`
 - `https://aramisjlopez.github.io/gotta-go-nyc/places.csv`
 
-The list is offered under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), because a part of
-it comes from OpenStreetMap. Credit "Gotta Go NYC, NYC Open Data and OpenStreetMap contributors". Things change: show
+The list is offered under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), the one
+OpenStreetMap uses. Credit "Gotta Go NYC and NYC Open Data". Things change: show
 your users the `checked` dates.

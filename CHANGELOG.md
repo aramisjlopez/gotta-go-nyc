@@ -8,7 +8,7 @@ that starts with "Refresh the list", and says what opened, closed or moved.
 Everything was rebuilt.
 
 - **One button.** "Find the nearest bathroom" shows which way to walk, how many minutes it takes and how to get in.
-- **A new list.** City, MTA and library records are read every day. Winter closings, repairs, holidays and library hours count.
+- **A new list.** City, Parks, MTA and Brooklyn library records are read every day. Winter closings, repairs and holidays count.
 - **A 3D map** that slows nothing down. Weak phones get a flat one, and the list works without any map.
 - **Works underground.** The places, the page and the parts of the map you have seen are kept on the phone.
 - **Tap once when a door is locked.** The next person sees it. No account.

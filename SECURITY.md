@@ -7,7 +7,7 @@ Found a way to break this, or to see something you shouldn't? Please tell us pri
 Say what you found, how to repeat it, and what someone could do with it. Please don't test against the live site in a way that
 gets in the way of people using it. `npm run preview` runs the whole thing on your own machine.
 
-We answer within a week, fix what is real, and credit you if you like. There is no bounty.
+A person reads every report. We fix what is real and credit you if you like. There is no bounty.
 
 Only the newest version is supported: the one at <https://gottagonyc.pages.dev>.
 

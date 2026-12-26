@@ -63,11 +63,10 @@ const padding = computed<Padding>(() => {
   if (layout.value === 'sheet') {
     return { top: barHeight() + 12, right: 12, bottom: covered.value + 12, left: 12 };
   }
-  return { top: 24, right: 24, bottom: 24, left: panelWidth() + 24 };
+  return { top: 24, right: 24, bottom: 24, left: 24 };
 });
 
 const barHeight = () => document.querySelector<HTMLElement>('.bar')?.offsetHeight ?? 0;
-const panelWidth = () => document.querySelector<HTMLElement>('.stage')?.offsetWidth ?? 0;
 
 /** Once someone moves the map it is theirs, until the subject changes. */
 let theirs = false;
@@ -141,6 +140,7 @@ export function MapView() {
           mode: mapMode.peek(),
           reducedMotion: calm(),
           padding: padding.peek(),
+          label: t().map.label,
           onSelect(id) {
             if (picking.peek()) return;
             if (id) {

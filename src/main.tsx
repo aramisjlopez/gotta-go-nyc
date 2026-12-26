@@ -33,6 +33,9 @@ async function boot(root: HTMLElement): Promise<void> {
   await startLanguage();
   // A place page arrives already written. Leave it up until there is something as good to replace it with.
   if (route.peek().view === 'place' && root.firstElementChild) await listArrives();
+  // Preact builds around whatever is already in here, so the page that was written ahead has to go first. Both happen
+  // before the next frame, so nothing blinks.
+  root.replaceChildren();
   render(<App />, root);
 }
 
