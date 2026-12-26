@@ -21,7 +21,63 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <!--
+      The first screen as the app draws it (src/ui/bar.tsx and src/ui/sign.tsx), so there is something to look at and
+      to press before any code arrives. The app takes its place.
+    -->
+    <div id="app">
+      <header class="bar">
+        <a class="brand" href="./">
+          <span class="plate">
+            <svg class="mark" viewBox="0 0 48 60" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M24 2a20 20 0 0 1 20 20v14.5L24 57.5C15.5 48 4 35 4 22A20 20 0 0 1 24 2Zm0 12a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"
+              />
+            </svg>
+          </span>
+          <span class="wordmark">Gotta Go NYC</span>
+        </a>
+        <div class="field" aria-hidden="true">
+          <span class="field__lead">
+            <svg class="icon" width="24" height="24" viewBox="0 0 256 256">
+              <path d="M32 112a80 80 0 1 0 160 0a80 80 0 1 0 -160 0M168.6 168.6L224 224" />
+            </svg>
+          </span>
+          <span class="field__still">Search a place or station</span>
+        </div>
+        <span class="menu-button" aria-hidden="true">
+          <svg class="icon" width="24" height="24" viewBox="0 0 256 256">
+            <path d="M40 128L216 128M40 64L216 64M40 192L216 192" />
+          </svg>
+        </span>
+      </header>
+      <main class="stage stage--still">
+        <div class="sheet">
+          <h1 class="sr">The nearest free bathroom in New York City</h1>
+          <section class="sign sign--arrival">
+            <p class="sign__brand">
+              <svg class="mark" viewBox="0 0 48 60" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  d="M23.5 2.5a20 20 0 1 1 0 40 20 20 0 0 1 0-40Zm0 12.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Z"
+                />
+                <path d="M43.5 25v13L24 57.5l-11.5-13a22.5 22.5 0 0 0 11 2.5 22.5 22.5 0 0 0 20-22Z" />
+              </svg>
+              <span>Gotta Go NYC</span>
+            </p>
+            <p class="sign__line">Free bathrooms. No purchase, no account.</p>
+            <a class="go go--big" href="?now">
+              <svg class="arrow" viewBox="0 0 96 96" aria-hidden="true">
+                <path d="M48 3 90 45v23.5L56.5 35v58h-17V35L6 68.5V45z" />
+              </svg>
+              <span>Find the nearest bathroom</span>
+            </a>
+            <div class="sign__foot"></div>
+          </section>
+        </div>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

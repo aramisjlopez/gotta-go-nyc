@@ -125,7 +125,8 @@ describe('which one first', () => {
       place(up(2), { status: 'closed' }),
       place(up(3), { status: 'winter' }),
     ];
-    expect(order([...closed, place(up(20))])[0]).toBe(3);
+    // January: a place marked as shut for the winter counts as closed only while it is cold.
+    expect(order([...closed, place(up(20))], new Date('2027-01-12T15:00:00-05:00'))[0]).toBe(3);
   });
 
   it('skips a place that shuts before they get there, or just after', () => {

@@ -1,0 +1,14 @@
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+
+/*
+ * Atkinson Hyperlegible Next, from the Braille Institute: made so that similar letters and numbers can't be mixed up
+ * at a glance. While it loads, a system font stretched to the same measurements holds its place, so nothing moves.
+ */
+@font-face {
+  font-family: "Atkinson Stand-in";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}

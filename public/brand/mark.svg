@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 60" fill="currentColor" role="img" aria-label="Gotta Go NYC">
+  <!-- A map pin that is also a roll of toilet paper: the roll, and the sheet hanging off it. -->
+  <path fill-rule="evenodd" d="M23.5 2.5a20 20 0 1 1 0 40 20 20 0 0 1 0-40Zm0 12.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Z"/>
+  <path d="M43.5 25v13L24 57.5l-11.5-13a22.5 22.5 0 0 0 11 2.5 22.5 22.5 0 0 0 20-22Z"/>
+</svg>
