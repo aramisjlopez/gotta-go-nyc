@@ -22,11 +22,11 @@
 
 The first two take a minute and need no code.
 
-| | |
-|---|---|
-| **You know one we're missing** | [Add a bathroom](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=1-add-a-bathroom.yml) |
-| **You found one closed, or something is wrong** | [Report a problem](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=2-closed-or-wrong.yml) |
-| **You want to build something** | [Good first issues](https://github.com/aramisjlopez/gotta-go-nyc/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and the [contributing guide](CONTRIBUTING.md) |
+|                                                 |                                                                                                                                                                              |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **You know one we're missing**                  | [Add a bathroom](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=1-add-a-bathroom.yml)                                                                      |
+| **You found one closed, or something is wrong** | [Report a problem](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=2-closed-or-wrong.yml)                                                                   |
+| **You want to build something**                 | [Good first issues](https://github.com/aramisjlopez/gotta-go-nyc/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and the [contributing guide](CONTRIBUTING.md) |
 
 ## What it does
 
@@ -44,14 +44,14 @@ The first two take a minute and need no code.
 
 ## Where the information comes from
 
-| Source | What we take from it |
-|---|---|
-| [NYC Open Data: Public Restrooms](https://data.cityofnewyork.us/d/i7jb-7jku) | The city's list: places, access, amenities |
-| [NYC Parks inspections](https://data.cityofnewyork.us/d/9byw-znpj) | Which park bathrooms are shut for winter or repairs, and how the last inspection went |
-| Brooklyn, New York and Queens public libraries | Today's real opening hours |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Pins to check against, and free places the city list misses |
-| The venues' own websites | Indoor places anyone may use, each with a link and the date we read it |
-| People like you | New places, closings and corrections |
+| Source                                                                       | What we take from it                                                                  |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [NYC Open Data: Public Restrooms](https://data.cityofnewyork.us/d/i7jb-7jku) | The city's list: places, access, amenities                                            |
+| [NYC Parks inspections](https://data.cityofnewyork.us/d/9byw-znpj)           | Which park bathrooms are shut for winter or repairs, and how the last inspection went |
+| Brooklyn, New York and Queens public libraries                               | Today's real opening hours                                                            |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright)                     | Pins to check against, and free places the city list misses                           |
+| The venues' own websites                                                     | Indoor places anyone may use, each with a link and the date we read it                |
+| People like you                                                              | New places, closings and corrections                                                  |
 
 A robot reads the public feeds every day and refuses to publish when something looks off. How it all fits together, and
 what we found wrong along the way: [docs/DATA.md](docs/DATA.md) and [docs/AUDIT.md](docs/AUDIT.md).
@@ -75,14 +75,14 @@ npm install
 npm run dev
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | The app at `http://localhost:5173`, reloading as you type |
-| `npm run check` | Formatting, linting and types |
-| `npm test` | Unit tests |
-| `npm run data` | Rebuilds the list from the public sources |
-| `npm run data:check` | Checks the places you added or fixed by hand |
-| `npm run build` | The finished site in `dist/` |
+| Command              | What it does                                              |
+| -------------------- | --------------------------------------------------------- |
+| `npm run dev`        | The app at `http://localhost:5173`, reloading as you type |
+| `npm run check`      | Formatting, linting and types                             |
+| `npm test`           | Unit tests                                                |
+| `npm run data`       | Rebuilds the list from the public sources                 |
+| `npm run data:check` | Checks the places you added or fixed by hand              |
+| `npm run build`      | The finished site in `dist/`                              |
 
 ## Find your way around
 
