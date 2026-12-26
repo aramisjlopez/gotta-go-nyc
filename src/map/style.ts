@@ -1,5 +1,6 @@
 import type { ExpressionSpecification, LayerSpecification, LightSpecification, StyleSpecification } from 'maplibre-gl';
-import { BOROUGHS, GROUP, RISE, TILES } from './config.ts';
+import { GROUP, RISE, TILES } from './config.ts';
+import { boroughs, type Label, waters } from './names.ts';
 import { type Palette, paletteFor } from './palette.ts';
 import { LOOKS, type Look, liftOf } from './pins.ts';
 
@@ -12,7 +13,7 @@ import { LOOKS, type Look, liftOf } from './pins.ts';
 export type Detail = 'full' | 'simple' | 'none';
 
 /** Sources the app fills in while running. */
-export const SOURCES = { city: 'city', boroughs: 'boroughs', pins: 'pins', chosen: 'chosen', you: 'you', hint: 'hint' };
+export const SOURCES = { city: 'city', names: 'names', pins: 'pins', chosen: 'chosen', you: 'you', hint: 'hint' };
 
 type Expr = ExpressionSpecification;
 const expr = (value: unknown) => value as Expr;
@@ -154,6 +155,10 @@ const standing = (detail: Detail) => {
 
 export const buildingFilter = standing;
 
+/** One kind of name from our own list, from the zoom where it belongs. */
+const named = (kind: Label['kind']) =>
+  all(expr(['==', ['get', 'kind'], kind]), expr(['>=', ['zoom'], ['get', 'from']]));
+
 const label = (colors: Palette, color: string, halo = 1.5) => ({
   'text-color': color,
   'text-halo-color': colors.halo,
@@ -174,6 +179,17 @@ export function light(colors: Palette): LightSpecification {
 }
 
 const nothing = { type: 'FeatureCollection' as const, features: [] };
+
+export const namesData = (labels: Label[]) => ({
+  type: 'FeatureCollection' as const,
+  features: labels.map(({ lat, lon, line, ...properties }) => ({
+    type: 'Feature' as const,
+    properties,
+    geometry: line
+      ? { type: 'LineString' as const, coordinates: line }
+      : { type: 'Point' as const, coordinates: [lon, lat] },
+  })),
+});
 
 function groundLayers(c: Palette): LayerSpecification[] {
   const city = { source: SOURCES.city };
@@ -415,19 +431,35 @@ function labelLayers(c: Palette): LayerSpecification[] {
       paint: label(c, c.street, 1.6),
     },
     {
-      id: 'water-names',
+      id: 'river-names',
       type: 'symbol',
-      ...city,
-      'source-layer': 'water_name',
-      minzoom: 9,
-      filter: isIn('ocean', 'bay', 'sea', 'strait', 'river'),
+      source: SOURCES.names,
+      minzoom: 11,
+      filter: named('river'),
       layout: {
-        'symbol-placement': expr(['step', ['zoom'], 'point', 24, 'line']),
+        'symbol-placement': 'line',
+        'symbol-spacing': 420,
         'text-field': expr(['get', 'name']),
         'text-font': MEDIUM,
-        'text-size': zoomed([9, 11], [15, 14]),
+        'text-size': zoomed([11, 11.5], [15, 15]),
+        'text-letter-spacing': 0.08,
+        'text-max-angle': 30,
+      },
+      paint: { 'text-color': c.waterName, 'text-halo-color': c.water, 'text-halo-width': 1 },
+    },
+    {
+      id: 'water-names',
+      type: 'symbol',
+      source: SOURCES.names,
+      minzoom: 9,
+      filter: named('water'),
+      layout: {
+        'symbol-sort-key': expr(['get', 'from']),
+        'text-field': expr(['get', 'name']),
+        'text-font': MEDIUM,
+        'text-size': zoomed([9, 11.5], [15, 15]),
         'text-max-width': 6,
-        'text-letter-spacing': 0.06,
+        'text-letter-spacing': 0.08,
       },
       paint: { 'text-color': c.waterName, 'text-halo-color': c.water, 'text-halo-width': 1 },
     },
@@ -452,23 +484,40 @@ function labelLayers(c: Palette): LayerSpecification[] {
       paint: label(c, c.parkName, 1.4),
     },
     {
+      id: 'mark-names',
+      type: 'symbol',
+      source: SOURCES.names,
+      minzoom: 14,
+      filter: named('mark'),
+      layout: {
+        'symbol-sort-key': expr(['get', 'from']),
+        'icon-image': 'mark',
+        'text-field': expr(['get', 'name']),
+        'text-font': MEDIUM,
+        'text-size': zoomed([14, 11], [17, 13.5]),
+        'text-anchor': 'top',
+        'text-offset': [0, 0.45],
+        'text-max-width': 7,
+        'text-padding': 6,
+      },
+      paint: label(c, c.landmark, 1.5),
+    },
+    {
       id: 'hood-names',
       type: 'symbol',
-      ...city,
-      'source-layer': 'place',
-      minzoom: 13,
+      source: SOURCES.names,
+      minzoom: 11,
       maxzoom: 15.9,
-      filter: isIn('neighbourhood', 'quarter'),
+      filter: named('hood'),
       layout: {
-        'symbol-sort-key': expr(['get', 'rank']),
+        'symbol-sort-key': expr(['get', 'from']),
         'text-field': expr(['get', 'name']),
         'text-font': BOLD,
-        'text-size': zoomed([13, 12], [16, 16]),
+        'text-size': zoomed([11, 11], [13, 12.5], [16, 16]),
         'text-max-width': 7,
-        'text-padding': 14,
-        'text-letter-spacing': 0.01,
+        'text-padding': zoomed([11, 6], [14, 14]),
       },
-      paint: { ...label(c, c.hood, 1.8), 'text-opacity': zoomed([15.3, 1], [15.9, 0]) },
+      paint: { ...label(c, c.hood, 1.8), 'text-opacity': zoomed([11, 0], [11.4, 1], [15.3, 1], [15.9, 0]) },
     },
     {
       id: 'town-names',
@@ -490,16 +539,19 @@ function labelLayers(c: Palette): LayerSpecification[] {
     {
       id: 'borough-names',
       type: 'symbol',
-      source: SOURCES.boroughs,
+      source: SOURCES.names,
       maxzoom: 12.6,
+      filter: named('borough'),
       layout: {
         'text-field': expr(['get', 'name']),
         'text-font': BOLD,
-        'text-size': zoomed([9, 13], [12, 20]),
-        'text-padding': 4,
-        'text-allow-overlap': false,
+        'text-size': zoomed([9, 13.5], [12, 20]),
+        'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'],
+        'text-radial-offset': 1.5,
+        'text-justify': 'auto',
+        'text-padding': 3,
       },
-      paint: label(c, c.borough, 1.8),
+      paint: { ...label(c, c.borough, 1.8), 'text-opacity': zoomed([12.2, 1], [12.6, 0]) },
     },
     {
       id: 'stations',
@@ -668,17 +720,7 @@ export function buildStyle({ theme, detail }: StyleOptions): StyleSpecification 
     light: light(c),
     sources: {
       [SOURCES.city]: { type: 'vector', url: TILES },
-      [SOURCES.boroughs]: {
-        type: 'geojson',
-        data: {
-          type: 'FeatureCollection',
-          features: BOROUGHS.map(({ name, lat, lon }) => ({
-            type: 'Feature',
-            properties: { name },
-            geometry: { type: 'Point', coordinates: [lon, lat] },
-          })),
-        },
-      },
+      [SOURCES.names]: { type: 'geojson', data: namesData([...boroughs(), ...waters()]) },
       [SOURCES.pins]: {
         type: 'geojson',
         data: nothing,

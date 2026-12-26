@@ -52,6 +52,8 @@ export interface Palette {
   soon: string;
   quiet: string;
   quietEdge: string;
+  /** The inside of a closed pin. */
+  hollow: string;
   /** Around every pin, so it stands off the buildings. */
   pinEdge: string;
   you: string;
@@ -79,12 +81,12 @@ export const DAY: Palette = {
   runway: '#dfe3e8',
 
   footprint: '#dfe3e8',
-  building: ['#f3f5f8', '#eef1f5', '#e4eaf2'],
+  building: ['#f3f4f6', '#eff1f4', '#e6eaf0'],
   foot: '#aab2bd',
   sun: '#fffdf8',
-  shade: '#eaf0fa',
-  sunIntensity: 0.27,
-  shadeIntensity: 0.79,
+  shade: '#f2f3f6',
+  sunIntensity: 0.23,
+  shadeIntensity: 0.8,
 
   halo: '#ffffff',
   street: '#4c545f',
@@ -101,6 +103,7 @@ export const DAY: Palette = {
   soon: '#ff9a3d',
   quiet: '#8b939e',
   quietEdge: '#7c858f',
+  hollow: '#ffffff',
   pinEdge: '#ffffff',
   you: '#1f6feb',
   youEdge: '#ffffff',
@@ -112,9 +115,9 @@ export const NIGHT: Palette = {
   land: '#191c20',
   water: '#0e2231',
   shore: '#17364b',
-  park: '#17291d',
-  wood: '#142519',
-  play: '#1c3224',
+  park: '#1b3324',
+  wood: '#182d20',
+  play: '#223c2b',
   sand: '#26251f',
   cemetery: '#1c2620',
   plaza: '#23272d',
@@ -127,12 +130,12 @@ export const NIGHT: Palette = {
   runway: '#262a30',
 
   footprint: '#22262b',
-  building: ['#2b3037', '#323841', '#3b4450'],
+  building: ['#2d3035', '#33373e', '#3b4149'],
   foot: '#0c0e10',
-  sun: '#dfe8ff',
-  shade: '#9fb2d6',
-  sunIntensity: 0.34,
-  shadeIntensity: 0.58,
+  sun: '#e6ecf8',
+  shade: '#c9d0da',
+  sunIntensity: 0.4,
+  shadeIntensity: 0.62,
 
   halo: '#0f1114',
   street: '#aab2bd',
@@ -149,6 +152,7 @@ export const NIGHT: Palette = {
   soon: '#ffa45c',
   quiet: '#7d8692',
   quietEdge: '#8c95a1',
+  hollow: '#1d2126',
   pinEdge: '#e9ecf0',
   you: '#5a9bff',
   youEdge: '#ffffff',

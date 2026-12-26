@@ -22,7 +22,7 @@ export const ZOOM = {
   /** First view: Midtown and its neighbors, still on the light tiles. */
   start: 12.9,
   /** How close `focus` goes when nobody says. */
-  focus: 16.3,
+  focus: 16,
   /** `fit` never goes closer than this, even for two places on one corner. */
   fit: 17,
 };
@@ -30,7 +30,7 @@ export const ZOOM = {
 export const START = { lat: 40.7527, lon: -73.9822 };
 
 /** Degrees from straight down, and the zoom levels between which the map leans over. */
-export const TILT = { from: 13.2, to: 16, degrees: 52, max: 62 };
+export const TILT = { from: 13.2, to: 16.2, degrees: 50, max: 62 };
 
 /** Buildings rise between these zooms. Below the first one the tiles don't carry heights. */
 export const RISE = { from: 14, to: 15.4 };

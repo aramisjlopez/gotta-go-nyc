@@ -15,6 +15,7 @@ import { FLIGHT, TAP, TILES, TILT, ZOOM } from './config.ts';
 import { type Engine, type EngineOptions, type Goal, LABEL, samePadding, samePins, type UserFix } from './engine.ts';
 import type { MapPin, MapView, Padding } from './index.ts';
 import type { Land } from './lite.ts';
+import { boroughs, hoodsIn, marksIn, type SearchFile, waters } from './names.ts';
 import { type Level, pixelRatio, savedLevel, saveLevel, watchPace } from './pace.ts';
 import { type Palette, paletteFor } from './palette.ts';
 import {
@@ -24,13 +25,14 @@ import {
   isLive,
   type Look,
   MARK,
+  markSprite,
   PIN_SCALE,
   pinSprite,
   type Sprite,
   stationSprite,
   youSprite,
 } from './pins.ts';
-import { buildingFilter, buildStyle, type Detail, light, SOURCES } from './style.ts';
+import { buildingFilter, buildStyle, type Detail, light, namesData, SOURCES } from './style.ts';
 
 setWorkerUrl(workerUrl);
 
@@ -41,6 +43,8 @@ export interface GlOptions extends EngineOptions {
   quality: Quality;
   /** The shore and the parks, to stand in for streets that don't arrive. */
   land(): Promise<Land | null>;
+  /** Neighborhoods and landmarks to put on the map. */
+  names(): Promise<SearchFile | null>;
   /** The first complete picture is ready to show. */
   onReady(): void;
   /** The graphics chip took its memory back, or gave it to us again. */
@@ -75,6 +79,7 @@ function picture(id: string, colors: Palette, ratio: number): Sprite | null {
   if (id === 'you') return youSprite(colors, ratio);
   if (id === 'cone') return coneSprite(colors, ratio);
   if (id === 'station') return stationSprite(colors, ratio);
+  if (id === 'mark') return markSprite(colors, ratio);
   return null;
 }
 
@@ -228,7 +233,12 @@ export function createGl(options: GlOptions): GlEngine {
     drawAll();
   };
   document.addEventListener('visibilitychange', onVisible);
-  map.once('style.load', drawAll);
+  map.once('style.load', async () => {
+    drawAll();
+    const file = await options.names();
+    if (file && !gone)
+      source(SOURCES.names)?.setData(namesData([...boroughs(), ...waters(), ...hoodsIn(file), ...marksIn(file)]));
+  });
 
   // ---- Camera
 

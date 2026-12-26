@@ -11,9 +11,20 @@ import {
   pixelsPerWorld,
   shotFor,
 } from './camera.ts';
-import { BOROUGHS, FLIGHT, GROUP, START, TAP, ZOOM } from './config.ts';
+import { FLIGHT, GROUP, START, TAP, ZOOM } from './config.ts';
 import { type Engine, type EngineOptions, type Goal, LABEL, samePadding, samePins, type UserFix } from './engine.ts';
 import type { MapPin, MapView, Padding } from './index.ts';
+import {
+  type Box,
+  boroughs,
+  claim,
+  hoodsIn,
+  type Label,
+  marksIn,
+  type SearchFile,
+  stationsIn,
+  waters,
+} from './names.ts';
 import { paletteFor } from './palette.ts';
 import {
   CLUSTER_SIZE,
@@ -24,9 +35,11 @@ import {
   isLive,
   type Look,
   MARK,
+  markSprite,
   PIN_SCALE,
   pinSprite,
   type Sprite,
+  stationSprite,
   youSprite,
 } from './pins.ts';
 
@@ -143,8 +156,8 @@ function shapeOf(rings: number[][]): Path2D {
   return path;
 }
 
-/** The box around a park, to know where its name goes and whether there is room for it. */
-function boxOf(ring: number[]) {
+/** A park's name goes in its middle, from the zoom where it fits inside. */
+function parkLabel(name: string, ring: number[]): Label {
   let [west, east, south, north] = [180, -180, 90, -90];
   for (let i = 0; i + 1 < ring.length; i += 2) {
     west = Math.min(west, ring[i] as number);
@@ -152,8 +165,22 @@ function boxOf(ring: number[]) {
     south = Math.min(south, ring[i + 1] as number);
     north = Math.max(north, ring[i + 1] as number);
   }
-  return { lat: (south + north) / 2, lon: (west + east) / 2, wide: (east - west) / 360 };
+  const longest = Math.max(...name.split(' ').map((word) => word.length));
+  const from = Math.log2((longest * 9) / (mercatorX(east) - mercatorX(west)) / pixelsPerWorld(0));
+  return { name, kind: 'park', from: Math.max(11, from), lat: (south + north) / 2, lon: (west + east) / 2 };
 }
+
+/** How each kind of name is written. The simple map has no streets, so names do more of the work. */
+const WRITING = {
+  borough: { size: 17, weight: 700, color: 'borough', room: 200 },
+  hood: { size: 14, weight: 700, color: 'hood', room: 100 },
+  station: { size: 12, weight: 700, color: 'station', room: 100 },
+  park: { size: 12, weight: 600, color: 'parkName', room: 90 },
+  mark: { size: 12, weight: 500, color: 'landmark', room: 90 },
+  water: { size: 13, weight: 600, color: 'waterName', room: 80 },
+  river: { size: 13, weight: 600, color: 'waterName', room: 40 },
+} as const;
+const FIRST: Label['kind'][] = ['borough', 'water', 'river', 'station', 'hood', 'park', 'mark'];
 
 export interface LiteEngine extends Engine {
   /** Go somewhere at once, without telling anyone. */
@@ -164,7 +191,11 @@ export interface LiteEngine extends Engine {
   readonly busy: boolean;
 }
 
-export function createLite(options: EngineOptions, land: Promise<Land | null>): LiteEngine {
+export function createLite(
+  options: EngineOptions,
+  land: Promise<Land | null>,
+  names: Promise<SearchFile | null>,
+): LiteEngine {
   const { container, reducedMotion } = options;
   let { theme, padding } = options;
   const canvas = document.createElement('canvas');
@@ -188,7 +219,7 @@ export function createLite(options: EngineOptions, land: Promise<Land | null>): 
   let picking = false;
   let shapes: Path2D[] = [];
   let greens: Path2D[] = [];
-  let parkNames: (LatLon & { name: string; wide: number })[] = [];
+  let labels: (Label & { lines?: string[]; wide?: number })[] = [...boroughs(), ...waters()];
   let grouped: { step: number; groups: Group[] } | null = null;
   const sprites = new Map<string, Sprite & { canvas: HTMLCanvasElement }>();
 
@@ -226,10 +257,38 @@ export function createLite(options: EngineOptions, land: Promise<Land | null>): 
     const colors = paletteFor(theme);
     ctx.font = `${weight} ${size}px ${FONT}`;
     ctx.lineWidth = halo;
-    ctx.strokeStyle = colors.halo;
+    ctx.strokeStyle = color === colors.waterName ? colors.water : colors.halo;
     ctx.fillStyle = color;
     ctx.strokeText(text, x, y);
     ctx.fillText(text, x, y);
+  }
+
+  function name(label: (typeof labels)[number], x: number, y: number, placed: Box[]) {
+    const { size, weight, color, room } = WRITING[label.kind];
+    const colors = paletteFor(theme);
+    if (!label.lines) {
+      ctx.font = `${weight} ${size}px ${FONT}`;
+      const measure = (text: string) => ctx.measureText(text).width;
+      label.lines = wrap(label.name, room, measure);
+      label.wide = Math.max(...label.lines.map(measure));
+    }
+    const signed = label.kind === 'station' || label.kind === 'mark';
+    const line = size * 1.15;
+    const tall = label.lines.length * line;
+    const half = (label.wide ?? 0) / 2 + 3;
+    // A borough is worth finding room for: right here, or else beside whatever is in the way.
+    const steps = label.kind === 'borough' ? [0, -34, 34, -62, 62] : [0];
+    const step = steps.find((down) => {
+      const top = y + down - (signed ? 9 : tall / 2);
+      return claim(placed, { left: x - half, right: x + half, top, bottom: top + tall + (signed ? 18 : 0) });
+    });
+    if (step === undefined) return;
+    const top = signed ? y + 9 : y + step - tall / 2;
+    if (label.kind === 'station') stamp('station', () => stationSprite(colors, 3), x, y);
+    if (label.kind === 'mark') stamp('mark', () => markSprite(colors, 3), x, y);
+    label.lines.forEach((text, i) => {
+      write(text, x, top + (i + 0.5) * line, size, weight, colors[color]);
+    });
   }
 
   function draw(now: number) {
@@ -260,24 +319,26 @@ export function createLite(options: EngineOptions, land: Promise<Land | null>): 
     for (const green of greens) ctx.fill(green, 'evenodd');
     ctx.restore();
 
+    const pinSize = clamp(0.72 + (view.zoom - 12) * 0.08, 0.72, 1);
+    const seen = groups()
+      .map((group) => ({ group, ...toScreen(group, view, at) }))
+      .filter(({ x, y }) => x > -40 && x < width + 40 && y > -20 && y < height + 60);
+
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const faded = clamp((13.4 - view.zoom) / 0.8, 0, 1);
-    if (faded) {
-      ctx.globalAlpha = faded;
-      for (const borough of BOROUGHS) {
-        const spot = toScreen(borough, view, at);
-        write(borough.name, spot.x, spot.y, clamp(13 + (view.zoom - 9) * 2.3, 13, 20), 700, colors.borough);
-      }
-      ctx.globalAlpha = 1;
-    }
-    ctx.font = `600 12px ${FONT}`;
-    for (const park of parkNames) {
-      const room = park.wide * size;
-      if (room < 70 || ctx.measureText(park.name).width > room * 1.1) continue;
-      const spot = toScreen(park, view, at);
-      if (spot.x < -80 || spot.x > width + 80 || spot.y < -20 || spot.y > height + 20) continue;
-      write(park.name, spot.x, spot.y, 12, 600, colors.parkName, 2.5);
+    // Names give way to pins, and to more important names.
+    const placed: Box[] = seen.map(({ group, x, y }) => {
+      const half = group.pins.length > 1 ? CLUSTER_SIZE[clusterSize(group.pins.length)] / 2 : 13;
+      const down = group.pins.length > 1 ? half : 2;
+      return { left: x - half, right: x + half, top: y - (group.pins.length > 1 ? half : 36), bottom: y + down };
+    });
+    for (const label of labels) {
+      // Here a river's name lies flat, so it waits until the river is wide enough.
+      const from = label.kind === 'river' ? 13 : label.from;
+      if (view.zoom < from || (label.kind === 'borough' && view.zoom > 12.6)) continue;
+      const spot = toScreen(label, view, at);
+      if (spot.x < -90 || spot.x > width + 90 || spot.y < -40 || spot.y > height + 40) continue;
+      name(label, spot.x, spot.y, placed);
     }
 
     const pick = chosen();
@@ -311,10 +372,6 @@ export function createLite(options: EngineOptions, land: Promise<Land | null>): 
       ctx.setLineDash([]);
     }
 
-    const pinSize = clamp(0.72 + (view.zoom - 12) * 0.08, 0.72, 1);
-    const seen = groups()
-      .map((group) => ({ group, ...toScreen(group, view, at) }))
-      .filter(({ x, y }) => x > -40 && x < width + 40 && y > -20 && y < height + 60);
     const singles = seen
       .filter(({ group }) => group.pins.length === 1 && group.pins[0]?.id !== selected)
       .sort((a, b) => Number(isLive(looks(a.group))) - Number(isLive(looks(b.group))) || a.y - b.y);
@@ -690,14 +747,24 @@ export function createLite(options: EngineOptions, land: Promise<Land | null>): 
   sizes.observe(container);
   measure();
 
+  const addLabels = (more: Label[]) => {
+    labels = [...labels, ...more].sort((a, b) => FIRST.indexOf(a.kind) - FIRST.indexOf(b.kind) || a.from - b.from);
+    redraw();
+  };
   land.then((file) => {
     if (!file) return;
     shapes = file.land.map(({ rings }) => shapeOf(rings));
     greens = file.parks.map(({ rings }) => shapeOf(rings));
-    parkNames = file.parks.flatMap(({ name, rings }) => (rings[0] ? [{ name, ...boxOf(rings[0]) }] : []));
-    redraw();
+    addLabels(file.parks.flatMap(({ name, rings }) => (rings[0] ? [parkLabel(name, rings[0])] : [])));
   });
-  document.fonts?.load(`700 16px ${FONT}`).then(redraw, () => {});
+  names.then((file) => file && addLabels([...hoodsIn(file), ...stationsIn(file), ...marksIn(file)]));
+  document.fonts?.load(`700 16px ${FONT}`).then(
+    () => {
+      for (const label of labels) delete label.lines;
+      redraw();
+    },
+    () => {},
+  );
 
   return {
     get busy() {

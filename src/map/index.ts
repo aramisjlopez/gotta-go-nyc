@@ -4,6 +4,7 @@ import type { Engine, EngineOptions, Goal, UserFix } from './engine.ts';
 import type { GlEngine, Quality } from './gl.ts';
 import { createLite, type Land, type LiteEngine } from './lite.ts';
 import './map.css';
+import type { SearchFile } from './names.ts';
 
 export type MapMode = 'auto' | '3d' | 'flat' | 'lite' | 'off';
 export type MapStatus = 'loading' | 'ready' | 'lite' | 'failed';
@@ -80,18 +81,24 @@ function keepSimple(): boolean {
   return Boolean(navigator.webdriver || connection?.saveData || connection?.effectiveType?.includes('2g'));
 }
 
-let landFile: Promise<Land | null> | undefined;
-/** The shore and the parks. Asked for once, and again later if that failed. */
-function getLand(): Promise<Land | null> {
-  landFile ??= fetch(`${import.meta.env.BASE_URL}data/land.json`)
-    .then((response) => (response.ok ? (response.json() as Promise<Land>) : null))
-    .catch(() => null)
-    .then((land) => {
-      if (!land) landFile = undefined;
-      return land;
-    });
-  return landFile;
+/** One of our own files. Asked for once, and again later if that failed. */
+function ourFile<T>(name: string): () => Promise<T | null> {
+  let file: Promise<T | null> | undefined;
+  return () => {
+    file ??= fetch(`${import.meta.env.BASE_URL}data/${name}`)
+      .then((response) => (response.ok ? (response.json() as Promise<T>) : null))
+      .catch(() => null)
+      .then((content) => {
+        if (!content) file = undefined;
+        return content;
+      });
+    return file;
+  };
 }
+/** The shore and the parks. */
+const getLand = ourFile<Land>('land.json');
+/** Neighborhoods, stations and landmarks: the same file the search box uses. */
+const getNames = ourFile<SearchFile>('search.json');
 
 const NOWHERE: MapView = {
   ...START,
@@ -193,6 +200,7 @@ export async function createMap(options: MapOptions): Promise<MapHandle> {
       lite = createLite(
         engineOptions(() => lite, liteLayer),
         getLand(),
+        getNames(),
       );
       fill(lite);
     }
@@ -250,6 +258,7 @@ export async function createMap(options: MapOptions): Promise<MapHandle> {
         ...engineOptions(() => full, fullLayer),
         quality,
         land: getLand,
+        names: getNames,
         onReady: () => showFull(mine),
         onContext(alive) {
           clearTimeout(lost);

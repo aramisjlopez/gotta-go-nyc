@@ -114,7 +114,7 @@ export function drawPin(ctx: Context, look: Look, chosen: boolean, colors: Palet
 
   if (chosen) {
     const shut = look === 'closed';
-    ctx.strokeStyle = colors.pinEdge;
+    ctx.strokeStyle = shut ? colors.hollow : colors.pinEdge;
     ctx.lineWidth = 7 * px;
     ctx.stroke(drop);
     const edge = shut ? colors.quietEdge : colors.ink;
@@ -123,20 +123,20 @@ export function drawPin(ctx: Context, look: Look, chosen: boolean, colors: Palet
     ctx.stroke(drop);
     ctx.fillStyle = edge;
     ctx.fill(drop);
-    ctx.fillStyle = shut ? colors.paper : colors.go;
+    ctx.fillStyle = shut ? colors.hollow : colors.go;
     ctx.fill(new Path2D(MARK.roll), 'evenodd');
     ctx.fill(new Path2D(MARK.sheet));
     return;
   }
 
   if (look === 'closed') {
-    ctx.strokeStyle = colors.pinEdge;
+    ctx.strokeStyle = colors.hollow;
     ctx.lineWidth = 5.4 * px;
     ctx.stroke(drop);
     ctx.strokeStyle = colors.quietEdge;
     ctx.lineWidth = 3 * px;
     ctx.stroke(drop);
-    ctx.fillStyle = colors.paper;
+    ctx.fillStyle = colors.hollow;
     ctx.fill(drop);
     ring(ctx, colors.quietEdge, 1.5 * px);
     return;
@@ -239,6 +239,19 @@ export function drawCone(ctx: Context, colors: Palette) {
 
 export const coneSprite = (colors: Palette, ratio: number) =>
   sprite(CONE_SIZE, CONE_SIZE, ratio, 0, (ctx) => drawCone(ctx, colors));
+
+/** A dot for a landmark, so its name has a place to belong to. */
+export function markSprite(colors: Palette, ratio: number): Sprite {
+  const size = 9;
+  return sprite(size, size, ratio, 0, (ctx) => {
+    circle(ctx, size / 2, size / 2, 4);
+    ctx.fillStyle = colors.halo;
+    ctx.fill();
+    circle(ctx, size / 2, size / 2, 2.6);
+    ctx.fillStyle = colors.landmark;
+    ctx.fill();
+  });
+}
 
 /** The front of a train, for stations. Our own drawing: the MTA's symbols are theirs. */
 export function stationSprite(colors: Palette, ratio: number): Sprite {
