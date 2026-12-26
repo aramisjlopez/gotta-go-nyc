@@ -388,8 +388,9 @@ function buildingLayers(c: Palette, detail: Detail): LayerSpecification[] {
         'fill-extrusion-height': risen('render_height'),
         'fill-extrusion-base': risen('render_min_height'),
         'fill-extrusion-vertical-gradient': true,
-        'fill-extrusion-ambient-occlusion-wall-intensity': 0.55,
-        'fill-extrusion-ambient-occlusion-wall-radius': 9,
+        // The dark foot of a wall is in meters, so up close it would grow into soot.
+        'fill-extrusion-ambient-occlusion-wall-intensity': zoomed([15, 0.5], [16, 0.38], [17.5, 0.2]),
+        'fill-extrusion-ambient-occlusion-wall-radius': zoomed([15.5, 9], [17.5, 4]),
         'fill-extrusion-opacity': 1,
       },
     },

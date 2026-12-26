@@ -160,9 +160,11 @@ export async function createMap(options: MapOptions): Promise<MapHandle> {
     onStatus(next);
   };
   const placeCredits = () => {
-    // Above the sheet, but never pushed off the top when the sheet is all the way up.
-    const up = Math.min(padding.bottom, Math.max(0, root.clientHeight - 120));
-    credits.style.transform = `translate(${-padding.right}px, ${-up}px)`;
+    // Above the sheet, but never pushed off the top when the sheet is all the way up. A small padding is only breathing
+    // room for the pins, and the credits belong in the corner.
+    const covered = (edge: number) => (edge > 40 ? edge : 0);
+    const up = Math.min(covered(padding.bottom), Math.max(0, root.clientHeight - 120));
+    credits.style.transform = `translate(${covered(padding.left)}px, ${-up}px)`;
   };
   placeCredits();
 
