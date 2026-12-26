@@ -32,7 +32,7 @@ const place = (id: string, more: Partial<Place> = {}): Place => ({
   ...more,
 });
 const file = (places: Place[]): PlacesFile => ({ version: 1, generated: '2026-12-25T00:00:00Z', sources: [], places });
-const draft = (name: string, more: Partial<Draft> = {}): Draft & { hood: string } => {
+const draft = (name: string, more: Partial<Draft & { hood: string }> = {}): Draft & { hood: string } => {
   const { id: _i, borough: _b, updated: _u, ...rest } = place(slug(name));
   return { ...rest, name, keys: [`city:${slug(name)}`], ...more };
 };

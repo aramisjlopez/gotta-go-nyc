@@ -2,10 +2,10 @@
 
 Two kinds of files are written by hand. Everything else is built from public sources by `npm run data`.
 
-| You want to | Add a file | Named after |
-| --- | --- | --- |
+| You want to                       | Add a file             | Named after                             |
+| --------------------------------- | ---------------------- | --------------------------------------- |
 | add a bathroom that is not listed | `data/spots/<id>.json` | the place, like `brookfield-place.json` |
-| correct one, or report it closed | `data/fixes/<id>.json` | the id at the end of the place's link |
+| correct one, or report it closed  | `data/fixes/<id>.json` | the id at the end of the place's link   |
 
 Never edit `public/data/places.json`. It is written again on every build.
 
@@ -34,33 +34,33 @@ Never edit `public/data/places.json`. It is written again on every build.
 
 **Needed:** `name`, `kind`, `lat`, `lon`, `access`, `source`.
 
-| Field | What to write |
-| --- | --- |
-| `name` | The name people use. Not all capitals. |
-| `kind` | `park`, `library`, `plaza` (indoor public space in a private building), `transit`, `civic` (museums, courts, visitor centers), `store` (department stores, malls, food halls), `kiosk` (a stand-alone unit on the street) |
-| `lat`, `lon` | Where the door is. In most map apps, press and hold on the spot. In New York, `lat` is about 40.7 and `lon` about -74.0. |
-| `access` | `walk-in`, `ask` (for a key, a code, or to be let in), `phone` (a phone unlocks the door), `bag-check`, `fare` (inside the subway turnstiles) |
-| `accessNote` | What to say or do to get in, in one short sentence. |
-| `find` | Where to look once you are inside. |
-| `address` | Street address or cross streets. |
-| `hours` | Plain words: `"Mon-Fri 8 AM-10 PM; Sat-Sun 9 AM-10 PM"`, `"Daily 7 AM-dusk"`, `"Apr-Oct: 8 AM-9 PM; Nov-Mar: 8 AM-5 PM"`, `"24/7"`. Days you leave out are closed. Use `null`, or leave it out, if nobody publishes them. |
-| `dates` | Days that are different: `{"2026-12-25": "closed", "2026-12-31": "9 AM-3 PM"}` |
-| `status` | `open` (the default), `closed` for now, `winter` (shut when it gets cold), `gone` for good |
-| `statusNote` | Why it is closed, and until when if known. |
-| `stepFree` | `yes`, `partly`, `no`. Can someone in a wheelchair get in and use it? |
-| `changing` | `yes`, `womens`, `mens`, `all-gender`, `no`. Where the baby changing table is. |
-| `gender` | `all-gender`, `men-women`, `both` |
-| `period` | `true` if there are free period products, `false` if not |
-| `operator`, `url` | Who runs it, and its own web page. |
+| Field             | What to write                                                                                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`            | The name people use. Not all capitals.                                                                                                                                                                                    |
+| `kind`            | `park`, `library`, `plaza` (indoor public space in a private building), `transit`, `civic` (museums, courts, visitor centers), `store` (department stores, malls, food halls), `kiosk` (a stand-alone unit on the street) |
+| `lat`, `lon`      | Where the door is. In most map apps, press and hold on the spot. In New York, `lat` is about 40.7 and `lon` about -74.0.                                                                                                  |
+| `access`          | `walk-in`, `ask` (for a key, a code, or to be let in), `phone` (a phone unlocks the door), `bag-check`, `fare` (inside the subway turnstiles)                                                                             |
+| `accessNote`      | What to say or do to get in, in one short sentence.                                                                                                                                                                       |
+| `find`            | Where to look once you are inside.                                                                                                                                                                                        |
+| `address`         | Street address or cross streets.                                                                                                                                                                                          |
+| `hours`           | Plain words: `"Mon-Fri 8 AM-10 PM; Sat-Sun 9 AM-10 PM"`, `"Daily 7 AM-dusk"`, `"Apr-Oct: 8 AM-9 PM; Nov-Mar: 8 AM-5 PM"`, `"24/7"`. Days you leave out are closed. Use `null`, or leave it out, if nobody publishes them. |
+| `dates`           | Days that are different: `{"2026-12-25": "closed", "2026-12-31": "9 AM-3 PM"}`                                                                                                                                            |
+| `status`          | `open` (the default), `closed` for now, `winter` (shut when it gets cold), `gone` for good                                                                                                                                |
+| `statusNote`      | Why it is closed, and until when if known.                                                                                                                                                                                |
+| `stepFree`        | `yes`, `partly`, `no`. Can someone in a wheelchair get in and use it?                                                                                                                                                     |
+| `changing`        | `yes`, `womens`, `mens`, `all-gender`, `no`. Where the baby changing table is.                                                                                                                                            |
+| `gender`          | `all-gender`, `men-women`, `both`                                                                                                                                                                                         |
+| `period`          | `true` if there are free period products, `false` if not                                                                                                                                                                  |
+| `operator`, `url` | Who runs it, and its own web page.                                                                                                                                                                                        |
 
 **`source`** says how you know, so the next person can check:
 
-| Field | What to write |
-| --- | --- |
-| `type` | `website`: the place's own page says so. `visit`: you went and looked. `other`: anything else, explained in `says`. |
-| `url` | The page. Needed for `website`. |
-| `checked` | The day you looked, `YYYY-MM-DD`. |
-| `says` | What the page or the sign says, in a few words. |
+| Field     | What to write                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------- |
+| `type`    | `website`: the place's own page says so. `visit`: you went and looked. `other`: anything else, explained in `says`. |
+| `url`     | The page. Needed for `website`.                                                                                     |
+| `checked` | The day you looked, `YYYY-MM-DD`.                                                                                   |
+| `says`    | What the page or the sign says, in a few words.                                                                     |
 
 If you do not know something, leave it out. "Not known" is a fine answer and a guess is not.
 
@@ -111,12 +111,12 @@ npm run data -- --accept     write even though a lot changed, after you looked a
 
 It needs Node 24 and no keys. It writes:
 
-| File | What it is |
-| --- | --- |
-| `public/data/places.json` | What the app reads. One place per line. The shape is in `src/lib/types.ts`. |
-| `public/data/places.geojson`, `places.csv` | The same places for maps and spreadsheets. |
-| `data/ids.json` | Every id ever published, so links keep working when a name or a pin is corrected. |
-| `data/snapshots/` | Copies of two sources that are too slow for every build. `node scripts/data/snapshots.ts` refreshes them. |
+| File                                       | What it is                                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `public/data/places.json`                  | What the app reads. One place per line. The shape is in `src/lib/types.ts`.                               |
+| `public/data/places.geojson`, `places.csv` | The same places for maps and spreadsheets.                                                                |
+| `data/ids.json`                            | Every id ever published, so links keep working when a name or a pin is corrected.                         |
+| `data/snapshots/`                          | Copies of two sources that are too slow for every build. `node scripts/data/snapshots.ts` refreshes them. |
 
 The build refuses to write when something looks broken: a source that lost a tenth of its rows, a column that went
 missing, more than 3 in 100 places about to disappear, or far fewer places open than before. It says why. If the change
@@ -124,17 +124,17 @@ is real, use `--accept`.
 
 ## Where it comes from
 
-| Source | What we take from it |
-| --- | --- |
-| [Public Restrooms](https://data.cityofnewyork.us/d/i7jb-7jku), NYC Open Data | The backbone: names, pins, hours, step-free access, changing tables |
+| Source                                                                                                                            | What we take from it                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Public Restrooms](https://data.cityofnewyork.us/d/i7jb-7jku), NYC Open Data                                                      | The backbone: names, pins, hours, step-free access, changing tables       |
 | [Parks restrooms](https://data.cityofnewyork.us/d/9byw-znpj), inspections, supervisor visits and building outlines, NYC Open Data | Long closures, which ones shut in winter, exact pins, the last inspection |
-| [Public Computer Centers](https://data.cityofnewyork.us/d/sejx-2gn3), NYC Open Data | A second list of library hours and addresses, to catch typing mistakes |
-| [Brooklyn Public Library](https://www.bklynlibrary.org/locations) | Weekly hours, holidays, branches closed for renovation |
-| [Station amenities](https://data.ny.gov/d/6yjv-fk7g), data.ny.gov | Bathrooms inside subway stations |
-| [Subway stations](https://data.ny.gov/d/39hk-dx4f), data.ny.gov | The nearest stops |
-| [Neighborhood areas](https://data.cityofnewyork.us/d/9nt8-h7nd), NYC Open Data | Borough and neighborhood |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | A check on our pins, and a few places no official list has |
-| The venue's own website | Terminals, stores, museums and atriums, one file each in `data/spots/` |
+| [Public Computer Centers](https://data.cityofnewyork.us/d/sejx-2gn3), NYC Open Data                                               | A second list of library hours and addresses, to catch typing mistakes    |
+| [Brooklyn Public Library](https://www.bklynlibrary.org/locations)                                                                 | Weekly hours, holidays, branches closed for renovation                    |
+| [Station amenities](https://data.ny.gov/d/6yjv-fk7g), data.ny.gov                                                                 | Bathrooms inside subway stations                                          |
+| [Subway stations](https://data.ny.gov/d/39hk-dx4f), data.ny.gov                                                                   | The nearest stops                                                         |
+| [Neighborhood areas](https://data.cityofnewyork.us/d/9nt8-h7nd), NYC Open Data                                                    | Borough and neighborhood                                                  |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright)                                                                          | A check on our pins, and a few places no official list has                |
+| The venue's own website                                                                                                           | Terminals, stores, museums and atriums, one file each in `data/spots/`    |
 
 ### What is left out, and why
 
