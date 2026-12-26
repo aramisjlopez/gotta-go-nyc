@@ -24,9 +24,9 @@ The first two take a minute and need no code.
 
 | | |
 |---|---|
-| **You know one we're missing** | [Add a bathroom](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=add-a-bathroom.yml) |
-| **You found one closed, or something is wrong** | [Report a problem](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=report-a-problem.yml) |
-| **You want to build something** | [Good first issues](https://github.com/aramisjlopez/gotta-go-nyc/contribute) and the [contributing guide](CONTRIBUTING.md) |
+| **You know one we're missing** | [Add a bathroom](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=1-add-a-bathroom.yml) |
+| **You found one closed, or something is wrong** | [Report a problem](https://github.com/aramisjlopez/gotta-go-nyc/issues/new?template=2-closed-or-wrong.yml) |
+| **You want to build something** | [Good first issues](https://github.com/aramisjlopez/gotta-go-nyc/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and the [contributing guide](CONTRIBUTING.md) |
 
 ## What it does
 
