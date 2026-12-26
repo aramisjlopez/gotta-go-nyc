@@ -144,26 +144,58 @@ describe('street addresses', () => {
       })),
     });
 
-  it('asks the city, tidies the capitals, and never sends an exact position', async () => {
-    const asked: string[] = [];
-    vi.stubGlobal('fetch', async (input: URL | string) => {
-      const url = String(input);
-      if (url.includes('search.json')) return Response.json(file);
-      asked.push(url);
-      return answer(['350 5 AVENUE', '350 5 AVE']);
-    });
+  it('asks the city, tidies the capitals, and passes on what it knows meanwhile', async () => {
+    vi.stubGlobal('fetch', async (input: URL | string) =>
+      String(input).includes('search.json') ? Response.json(file) : answer(['350 5 AVENUE', '350 5 AVE']),
+    );
     let early: string[] = [];
     const hits = await search('350 5 av', 5, {
-      near: { lat: 40.748817, lon: -73.985428 },
       onLocal: (local) => {
         early = local.map((hit) => hit.type);
       },
     });
     expect(hits[0]).toMatchObject({ type: 'address', label: '350 5 Avenue', detail: 'Manhattan 10118' });
     expect(early).not.toContain('address');
-    expect(asked).toHaveLength(1);
-    expect(asked[0]).toContain('focus.point.lat=40.75&');
-    expect(asked[0]).not.toContain('40.7488');
+  });
+
+  it('never sends where the person is, in any request', async () => {
+    const sent: string[] = [];
+    vi.stubGlobal('fetch', async (input: URL | string | Request, init?: RequestInit) => {
+      const { signal: _, ...options } = init ?? {};
+      sent.push(decodeURIComponent(input instanceof Request ? input.url : String(input)) + JSON.stringify(options));
+      return String(input).includes('search.json') ? Response.json(file) : answer(['350 5 AVENUE']);
+    });
+    const near = { lat: 40.748817, lon: -73.985428 };
+    for (const query of ['350 5th ave', '1 main st', 'union sq', '10003', '86 st', 'L train', 'near me', '350 5 a'])
+      await search(query, 8, { near });
+    const addresses = sent.filter((request) => !request.includes('search.json'));
+    expect(addresses).toHaveLength(3);
+    // Not the position, not a rounded one, and no field that could hold one.
+    for (const request of sent) expect(request).not.toMatch(/40\.\d|73\.\d|focus|point|lat|lon|boundary|circle/i);
+  });
+
+  it('puts the nearer of two matches first, on the phone', async () => {
+    vi.stubGlobal('fetch', async (input: URL | string) =>
+      String(input).includes('search.json')
+        ? Response.json(file)
+        : Response.json({
+            features: [
+              ['3501 5 AVENUE', 40.6402, -74.0091],
+              ['350 5 AVENUE', 40.7484, -73.9857],
+              ['350 5 AVENUE', 40.6703, -73.9852],
+            ].map(([name, lat, lon], i) => ({
+              geometry: { coordinates: [lon, lat] },
+              properties: { id: String(i), name },
+            })),
+          }),
+    );
+    const parkSlope = { lat: 40.669, lon: -73.985 };
+    const hits = await search('350 5 ave', 5, { near: parkSlope });
+    expect(hits.map(({ label, lat }) => [label, lat]).slice(0, 3)).toEqual([
+      ['350 5 Avenue', 40.6703],
+      ['350 5 Avenue', 40.7484],
+      ['3501 5 Avenue', 40.6402],
+    ]);
   });
 
   it('asks once for a burst of typing', async () => {

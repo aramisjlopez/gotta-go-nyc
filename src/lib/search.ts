@@ -407,15 +407,14 @@ interface AddressFile {
 const calm = (text: string) =>
   text.toLowerCase().replace(/(^|[\s-])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
 
+/**
+ * Asks the city for addresses. Only the typed words are sent: where the person is stays on the phone, so the nearest
+ * of several matches is picked here and not there.
+ */
 async function searchAddresses(query: string, limit: number, near: LatLon | undefined, signal: AbortSignal) {
   const url = new URL(ADDRESSES);
   url.searchParams.set('text', query);
-  url.searchParams.set('size', String(limit * 2));
-  if (near) {
-    // Two decimals is about a kilometer: enough to prefer the right borough, too rough to say where someone stands.
-    url.searchParams.set('focus.point.lat', near.lat.toFixed(2));
-    url.searchParams.set('focus.point.lon', near.lon.toFixed(2));
-  }
+  url.searchParams.set('size', '20');
   const response = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (!response.ok) return [];
   const { features } = (await response.json()) as AddressFile;
@@ -436,6 +435,15 @@ async function searchAddresses(query: string, limit: number, near: LatLon | unde
       lon,
     });
   }
+  if (near) {
+    // There is a 350 5th Ave in Manhattan and one in Brooklyn. The house number still has to be the one typed.
+    const number = `${query
+      .trim()
+      .split(/[\s,]+/)[0]
+      ?.toLowerCase()} `;
+    const off = (hit: SearchHit) => (hit.label.toLowerCase().startsWith(number) ? 0 : 1e6) + meters(near, hit);
+    hits.sort((a, b) => off(a) - off(b));
+  }
   return hits.slice(0, limit);
 }
 
@@ -443,7 +451,7 @@ let asking: AbortController | null = null;
 let calls = 0;
 
 export interface SearchOptions {
-  /** Where the person is, to break ties. It stays on the phone, except rounded to about a kilometer for addresses. */
+  /** Where the person is, to put the nearer of two equal matches first. It never leaves the phone. */
   near?: LatLon;
   /** Called at once with what is known offline, when street addresses are still being asked for. */
   onLocal?: (hits: SearchHit[]) => void;

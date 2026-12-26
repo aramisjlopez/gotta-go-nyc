@@ -1,15 +1,18 @@
 /**
  * Measures real walks, so `src/lib/rank.ts` can be checked against them. Not part of the build and rarely needed.
  *
- *   node scripts/geo/walks.ts
+ *   node scripts/geo/walks.ts [--cached]
  *
  * Picks spots all over the city (subway stations, random addresses, and places where a river, a rail yard or a park is
  * in the way), then asks OpenStreetMap's public walking router for the distance to the bathrooms around each one. The
  * router allows one request a second: this asks about 140 times, slower than that, and keeps every answer in
- * `.cache/geo`. The result is the test fixture `tests/unit/ways/walks.json`.
+ * `.cache/geo`. With `--cached` it asks for nothing and uses what is there. The result is the test fixture `tests/unit/ways/walks.json`.
  */
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { walkBetween } from '../../src/lib/rank.ts';
+import { type StreetsFile, setStreets } from '../../src/lib/streets.ts';
 import type { PlacesFile } from '../../src/lib/types.ts';
 import { download, downloadJson } from './fetch.ts';
 import { inside, M_LAT, M_LON, type Point, type Ring } from './shapes.ts';
@@ -142,6 +145,7 @@ for (const [i, spot] of spots.entries()) {
   if (!near.length) continue;
   const path = [spot, ...near].map(({ lat, lon }) => `${round(lon)},${round(lat)}`).join(';');
   const file = `walks/${String(i).padStart(3, '0')}.json`;
+  if (process.argv.includes('--cached') && !existsSync(join(root, '.cache/geo', file))) continue;
   const started = Date.now();
   const text = await download(file, `${ROUTER}/${path}?sources=0&annotations=distance`);
   if (Date.now() - started > 60) await new Promise((r) => setTimeout(r, 1_300));
@@ -161,9 +165,37 @@ for (const [i, spot] of spots.entries()) {
   });
 }
 
+// The router also takes ferries. Those are not walks, so wherever our own streets say it is a much longer way, ask it how
+// it went and leave out the ones with a boat in them.
+setStreets(JSON.parse(await readFile(join(root, 'public/data/streets.json'), 'utf8')) as StreetsFile);
+let boats = 0;
+for (const walk of walks) {
+  const from = { lat: walk.from[0], lon: walk.from[1] };
+  const dry: typeof walk.to = [];
+  for (const to of walk.to) {
+    const [lat, lon, meters] = to;
+    if (walkBetween(from, { lat, lon }).meters > meters * 1.25 + 60) {
+      const pair = `${from.lon},${from.lat};${lon},${lat}`;
+      const file = `ways/${pair.replaceAll(/[;,]/g, '_')}.json`;
+      if (process.argv.includes('--cached') && !existsSync(join(root, '.cache/geo', file))) continue;
+      const started = Date.now();
+      const text = await download(file, `${ROUTER.replace('table', 'route')}/${pair}?steps=true&overview=false`);
+      if (Date.now() - started > 60) await new Promise((r) => setTimeout(r, 1_300));
+      if (text.includes('"mode":"ferry"')) {
+        boats++;
+        continue;
+      }
+    }
+    dry.push(to);
+  }
+  walk.to = dry;
+}
+
 await mkdir(join(root, 'tests/unit/ways'), { recursive: true });
 await writeFile(
   join(root, 'tests/unit/ways/walks.json'),
   `[\n${walks.map((w) => `  ${JSON.stringify(w)}`).join(',\n')}\n]\n`,
 );
-console.log(`${walks.length} spots, ${walks.reduce((n, w) => n + w.to.length, 0)} walks`);
+console.log(
+  `${walks.length} spots, ${walks.reduce((n, w) => n + w.to.length, 0)} walks, ${boats} ferry rides left out`,
+);
