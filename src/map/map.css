@@ -1,0 +1,108 @@
+/*
+ * The two maps sit on top of each other: the simple one shows at once, the full one fades in over it. The rest is the
+ * little that MapLibre needs from its own style sheet. We use none of its controls, so the other 70 KB stay out.
+ */
+
+.map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.map-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.map-layer[data-shown="false"] {
+  visibility: hidden;
+}
+
+.map-full {
+  opacity: 0;
+}
+
+.map-full[data-shown="true"] {
+  opacity: 1;
+  transition: opacity 220ms ease-out;
+}
+
+.map-lite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.maplibregl-canvas-container,
+.maplibregl-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.maplibregl-canvas-container {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.maplibregl-canvas-container:active {
+  cursor: grabbing;
+}
+
+.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,
+.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: none;
+}
+
+.maplibregl-control-container {
+  display: none;
+}
+
+/* MapLibre looks for this to know that its style sheet was not forgotten. */
+.maplibregl-canary {
+  background-color: salmon;
+}
+
+.map canvas:focus-visible {
+  outline: 3px solid var(--focus, #1f6feb);
+  outline-offset: -3px;
+}
+
+.map-credits {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  padding: 2px 8px;
+  font: 11px / 16px var(--font, system-ui, sans-serif);
+  color: #474d56;
+  background: rgb(255 255 255 / 72%);
+  border-top-left-radius: 6px;
+}
+
+.map[data-theme="dark"] .map-credits {
+  color: #b9bfc7;
+  background: rgb(13 14 16 / 66%);
+}
+
+.map-credits a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.map-credits a:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-full[data-shown="true"] {
+    transition: none;
+  }
+}
