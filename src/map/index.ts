@@ -38,6 +38,8 @@ export interface MapOptions {
   mode: MapMode;
   reducedMotion: boolean;
   padding: Padding;
+  /** What a screen reader says when it reaches the map. In English when left out. */
+  label?: string | undefined;
   /** A pin was tapped, or `null` when the bare map was. */
   onSelect(id: string | null): void;
   /** The view came to rest. `byUser` is false when the app moved it. */
@@ -173,6 +175,7 @@ export async function createMap(options: MapOptions): Promise<MapHandle> {
     theme,
     reducedMotion,
     padding,
+    label: options.label,
     view: active?.getView() ?? NOWHERE,
     onSelect: options.onSelect,
     onPick: options.onPick,

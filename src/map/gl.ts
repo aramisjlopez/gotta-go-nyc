@@ -146,7 +146,7 @@ export function createGl(options: GlOptions): GlEngine {
     validateStyle: false,
     reduceMotion: reducedMotion,
     clickTolerance: 7,
-    locale: { 'Map.Title': LABEL },
+    locale: { 'Map.Title': options.label ?? LABEL },
   });
 
   map.setMissingStyleImageResolver((id) => {

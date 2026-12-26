@@ -202,7 +202,7 @@ export function createLite(
   canvas.className = 'map-lite';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'region');
-  canvas.setAttribute('aria-label', LABEL);
+  canvas.setAttribute('aria-label', options.label ?? LABEL);
   container.appendChild(canvas);
   const ctx = canvas.getContext('2d', { alpha: false }) as CanvasRenderingContext2D;
 
