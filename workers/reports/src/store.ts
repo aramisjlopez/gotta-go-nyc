@@ -299,24 +299,27 @@ export function summarize(rows: Row[], now: number): Record<string, ReportSummar
 
   const summary: Record<string, ReportSummary> = {};
   for (const [place, all] of byPlace) {
-    // Rule 4: "open" and "closed" can't both be true. Keep what came after the last time it changed.
-    const lastOpen = all.findLast((row) => row.kind === 'open')?.at ?? 0;
-    const lastClosed = all.findLast((row) => row.kind === 'closed')?.at ?? 0;
-    const current = all.filter(
-      (row) => !(row.kind === 'closed' && row.at < lastOpen) && !(row.kind === 'open' && row.at < lastClosed),
-    );
-
-    const count = (kind: ReportKind) => {
-      const list = current.filter((row) => row.kind === kind);
+    const count = (list: Row[]) => {
       const people = voices(list);
       if (people >= 2) return { people, list };
       const good = storm ? [] : list.filter((row) => now - row.at < LIMITS.alone && isQuiet(row));
       return { people: voices(good), list: good };
     };
-    const open = count('open');
-    const closed = count('closed');
-    const dirty = count('dirty');
-    const wrong = count('wrong');
+    // Rule 4: "open" and "closed" can't both be true, so the last one that counts wins. One that does not count, from
+    // someone who says "open" everywhere, can't wipe out anything either.
+    const last = (kind: ReportKind) => count(all.filter((row) => row.kind === kind)).list.at(-1)?.at ?? 0;
+    const [lastOpen, lastClosed] = [last('open'), last('closed')];
+    const current = (kind: ReportKind) =>
+      count(
+        all.filter(
+          (row) =>
+            row.kind === kind && !(kind === 'closed' && row.at < lastOpen) && !(kind === 'open' && row.at < lastClosed),
+        ),
+      );
+    const open = current('open');
+    const closed = current('closed');
+    const dirty = current('dirty');
+    const wrong = current('wrong');
     const counted = [open, closed, dirty, wrong].flatMap(({ list }) => list);
     if (!counted.length) continue;
     summary[place] = {

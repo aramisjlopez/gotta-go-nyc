@@ -77,6 +77,19 @@ describe('when a "closed" counts', () => {
   });
 });
 
+describe('someone who says "open" everywhere', () => {
+  it('cannot wipe out what others said', async () => {
+    await say(1, 'closed', 'a');
+    await say(2, 'closed', 'a');
+    await say(3, 'closed', 'b');
+    for (const place of ['a', 'b', 'c', 'd', 'e']) await say(9, 'open', place, NOON + HOUR);
+    const summary = store.summary(NOON + HOUR + 1);
+    expect(Object.keys(summary).sort()).toEqual(['a', 'b']);
+    expect(summary.a).toMatchObject({ open: 0, closed: 2 });
+    expect(summary.b).toMatchObject({ open: 0, closed: 1 });
+  });
+});
+
 describe('limits', () => {
   it('takes one report per person and place in three hours, and lets a person change their mind', async () => {
     expect(await say(1, 'closed', 'a')).toBe('ok');
