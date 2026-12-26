@@ -191,7 +191,7 @@ svg {
   padding: var(--s2) var(--s4);
   border-radius: var(--r2);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  box-shadow: inset 0 0 0 1.5px var(--outline);
   color: var(--ink);
   font-weight: 650;
   line-height: 1.2;
@@ -240,6 +240,12 @@ svg {
   background: rgb(255 255 255 / 14%);
 }
 
+/* Leads somewhere: the words start at the edge and the caret ends at the other. */
+.btn--row {
+  justify-content: space-between;
+  text-align: start;
+}
+
 /* Words you can press, when a box around them would be too much. */
 .quiet {
   display: inline-flex;
@@ -249,7 +255,7 @@ svg {
   color: var(--ink);
   font-weight: 650;
   text-decoration: underline;
-  text-decoration-color: var(--line-2);
+  text-decoration-color: var(--outline);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.25em;
 }
@@ -307,7 +313,7 @@ svg {
   inset: 4px 0;
   border-radius: 10px;
   background: var(--surface);
-  box-shadow: inset 0 0 0 1.5px var(--line-2);
+  box-shadow: inset 0 0 0 1.5px var(--outline);
   content: "";
   transition: background var(--t1);
 }

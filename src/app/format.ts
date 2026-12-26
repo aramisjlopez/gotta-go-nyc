@@ -1,5 +1,5 @@
 import { locale, t } from '../i18n/index.ts';
-import { newYork } from '../lib/hours.ts';
+import { type HoursRow, newYork } from '../lib/hours.ts';
 import type { OpenNow, Place, Walk } from '../lib/types.ts';
 import type { IconName } from '../ui/icons.tsx';
 import { TOO_FAR } from './answer.ts';
@@ -64,6 +64,29 @@ export function weekday(ymd: string): string {
 
 export function number(value: number): string {
   return once('n', () => new Intl.NumberFormat(locale())).format(value);
+}
+
+/** "8 AM to 4 PM or later", "7 AM to sunset (4:33 PM)". One line for each time it opens that day. */
+export function daySpans(row: HoursRow): string[] {
+  const m = t().place;
+  if (row.spans === null) return [m.dayUnknown];
+  if (row.spans.length === 0) return [m.closedDay];
+  if (row.allDay) return [m.allDay];
+  return row.spans.map(({ open, close, fromDawn, untilDusk }, index) => {
+    const from = fromDawn ? m.dawn(timeOfDay(open)) : timeOfDay(open);
+    const to = untilDusk ? m.dusk(timeOfDay(close)) : timeOfDay(close);
+    const span = m.span(from, to);
+    const line = row.orLater && index === (row.spans?.length ?? 0) - 1 ? m.orLater(span) : span;
+    return line.charAt(0).toUpperCase() + line.slice(1);
+  });
+}
+
+/** True when all seven days say the same thing, so one line can say it for all of them. */
+export function sameEveryDay(rows: readonly HoursRow[]): boolean {
+  // The sun sets a minute later every day. That is still the same rule.
+  const rule = (row: HoursRow) =>
+    JSON.stringify(row.spans?.map((span) => [span.fromDawn || span.open, span.untilDusk || span.close]) ?? null);
+  return rows.every((row) => !row.special && row.spans !== null && rule(row) === rule(rows[0] as HoursRow));
 }
 
 /** "3 hours ago". */
@@ -194,7 +217,7 @@ export function status(open: OpenNow, now: Date, walk?: Walk): Said {
     case 'maybe':
       return { tone: 'soon', icon: 'clock', text: m.maybe };
     case 'closed': {
-      if (open.why === 'repairs') return { tone: 'shut', icon: 'wrench', text: m.repairs };
+      if (open.why === 'repairs') return { tone: 'shut', icon: 'x-circle', text: m.repairs };
       if (open.why === 'winter') return { tone: 'shut', icon: 'snowflake', text: m.winter };
       if (open.why === 'gone') return { tone: 'shut', icon: 'x-circle', text: m.gone };
       const text = open.opensAt ? opens(open.opensAt, now, 'full') : open.why === 'holiday' ? m.holiday : m.closed;

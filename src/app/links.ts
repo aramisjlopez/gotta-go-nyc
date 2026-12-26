@@ -6,6 +6,24 @@ import { origin, say } from './store.ts';
 export const REPO = 'https://github.com/aramisjlopez/gotta-go-nyc';
 export const DATA = 'https://aramisjlopez.github.io/gotta-go-nyc/';
 
+/** Whose work this stands on. The word in front of each line comes from the language files. */
+export const CREDITS = {
+  map: [
+    ['OpenFreeMap', 'https://openfreemap.org'],
+    ['OpenMapTiles', 'https://openmaptiles.org'],
+    ['© OpenStreetMap contributors (ODbL)', 'https://www.openstreetmap.org/copyright'],
+  ],
+  libraries: [
+    ['New York Public Library', 'https://www.nypl.org/locations'],
+    ['Brooklyn Public Library', 'https://www.bklynlibrary.org/locations'],
+    ['Queens Public Library', 'https://www.queenslibrary.org/about-us/locations'],
+  ],
+  landmarks: [['Wikidata', 'https://www.wikidata.org']],
+  addresses: [['NYC Planning GeoSearch', 'https://geosearch.planninglabs.nyc']],
+  icons: [['Phosphor', 'https://phosphoricons.com']],
+  typeface: [['Atkinson Hyperlegible Next, Braille Institute', 'https://www.brailleinstitute.org/freefont/']],
+} as const;
+
 export type MapsApp = 'apple' | 'google';
 
 const isApple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);

@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'preact/hooks';
 import { back, close, open, overlay, route } from '../app/router.ts';
 import { wide } from '../app/sheet.ts';
 import { read, write } from '../app/storage.ts';
-import { chooseHit, findNearest, forgetOrigin, mapOn, online, origin, picking } from '../app/store.ts';
+import { chooseHit, file, findNearest, forgetOrigin, mapOn, online, origin, picking } from '../app/store.ts';
 import { t } from '../i18n/index.ts';
-import type { SearchHit } from '../lib/types.ts';
+import type { PlacesFile, SearchHit } from '../lib/types.ts';
 import { Icon, type IconName } from './icons.tsx';
 import { HIT_ICONS } from './kinds.ts';
 import { newPin } from './map.tsx';
@@ -86,8 +86,17 @@ const options = computed<Option[]>(() => {
   return [...ways, ...recent.value.map(asRecent)];
 });
 
-/** The search code and its list of places load the first time someone goes near the field. */
-const load = () => import('../lib/search.ts');
+/** The search code and its list of stations load the first time someone goes near the field. */
+let handedOver: PlacesFile | null = null;
+async function load() {
+  const code = await import('../lib/search.ts');
+  const list = file.peek();
+  if (list && list !== handedOver) {
+    handedOver = list;
+    code.setSearchPlaces(list.places);
+  }
+  return code;
+}
 
 // Ask a moment after the last key, and drop answers that arrive after the question changed.
 effect(() => {
@@ -97,11 +106,15 @@ effect(() => {
     found.value = null;
     return;
   }
+  const show = (hits: SearchHit[]) => {
+    if (typed.peek().trim() === query) found.value = { query, hits };
+  };
+  const near = origin.peek();
   const timer = setTimeout(async () => {
     const hits = await load()
-      .then(({ search }) => search(query))
+      .then(({ search }) => search(query, 8, { onLocal: show, ...(near && { near }) }))
       .catch(() => []);
-    if (typed.peek().trim() === query) found.value = { query, hits };
+    show(hits);
   }, 90);
   return () => clearTimeout(timer);
 });
@@ -137,7 +150,9 @@ export function SearchField() {
   // Opened from a button elsewhere on the page: the keyboard should be ready.
   useEffect(() => {
     if (on) {
-      void load().catch(() => {});
+      load()
+        .then((code) => code.loadSearch())
+        .catch(() => {});
       if (document.activeElement !== input.current) input.current?.focus();
     } else typed.value = '';
   }, [on]);
