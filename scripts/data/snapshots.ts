@@ -104,11 +104,15 @@ export function branchHours(html: string): string | null {
   return week.some((d) => d === null) ? null : weekText(week as unknown as Week);
 }
 
+/** Rooms inside a branch that is already on the map list, and a research library that needs an appointment. */
+const NOT_A_BRANCH = /Learning Center|Annex|Othmer/;
+
 async function bpl() {
   const map = await downloadJson<{ title: string; branchid: string; path: string }[]>('bpl-map.json', BPL_MAP);
   const today = todayInNewYork();
   const snapshot: BranchSnapshot = { checked: today, branches: {} };
   for (const { title, branchid, path } of [...map.data].sort((a, b) => a.title.localeCompare(b.title))) {
+    if (NOT_A_BRANCH.test(title)) continue;
     const name = `bpl/${branchid}.html`;
     const file = `.cache/data/${name}`;
     const fresh = !settings.refresh && existsSync(file) && Date.now() - statSync(file).mtimeMs < 7 * 86_400_000;
