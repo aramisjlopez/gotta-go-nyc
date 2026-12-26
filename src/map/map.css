@@ -3,7 +3,7 @@
  * little that MapLibre needs from its own style sheet. We use none of its controls, so the other 70 KB stay out.
  */
 
-.map {
+.map-root {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -70,7 +70,7 @@
   background-color: salmon;
 }
 
-.map canvas:focus-visible {
+.map-root canvas:focus-visible {
   outline: 3px solid var(--focus, #1f6feb);
   outline-offset: -3px;
 }
@@ -87,7 +87,7 @@
   border-top-left-radius: 6px;
 }
 
-.map[data-theme="dark"] .map-credits {
+.map-root[data-theme="dark"] .map-credits {
   color: #b9bfc7;
   background: rgb(13 14 16 / 66%);
 }

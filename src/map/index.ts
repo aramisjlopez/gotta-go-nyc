@@ -133,7 +133,7 @@ export async function createMap(options: MapOptions): Promise<MapHandle> {
   let attempt = 0;
 
   const root = document.createElement('div');
-  root.className = 'map';
+  root.className = 'map-root';
   root.dataset.theme = theme;
   const credits = document.createElement('div');
   credits.className = 'map-credits';
