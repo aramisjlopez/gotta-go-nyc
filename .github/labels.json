@@ -1,0 +1,23 @@
+[
+  { "name": "data", "color": "ffc91f", "description": "About a place in the list" },
+  { "name": "new place", "color": "0a7a3b", "description": "A bathroom that is missing" },
+  {
+    "name": "closed or wrong",
+    "color": "b3261e",
+    "description": "A bathroom that is closed, gone or has a wrong detail"
+  },
+  { "name": "needs proof", "color": "a34200", "description": "Waiting for a link, a photo or a date" },
+  { "name": "approved", "color": "121316", "description": "Maintainers: turns a data form into a pull request" },
+  { "name": "digest", "color": "bcc2ca", "description": "What people reported in the app, gathered once a day" },
+  { "name": "data refresh", "color": "bcc2ca", "description": "The daily refresh stopped and wants a person to look" },
+  { "name": "bug", "color": "d73a4a", "description": "Something in the app is broken" },
+  { "name": "idea", "color": "1f6feb", "description": "Something the app should do" },
+  { "name": "accessibility", "color": "5319e7", "description": "Keyboard, screen reader, large text, contrast" },
+  { "name": "map", "color": "7db0ff", "description": "The map and its pins" },
+  { "name": "docs", "color": "0075ca", "description": "Guides and words" },
+  { "name": "dependencies", "color": "dee1e6", "description": "Package and action updates" },
+  { "name": "good first issue", "color": "7057ff", "description": "Small, clear and a good place to start" },
+  { "name": "help wanted", "color": "008672", "description": "Nobody is on it. Take it" },
+  { "name": "duplicate", "color": "cfd3d7", "description": "Already reported" },
+  { "name": "not planned", "color": "ffffff", "description": "Read, thought about, and not going to happen" }
+]
