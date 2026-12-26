@@ -203,6 +203,11 @@ const RULES: [key: string, value: RegExp, languages: number][] = [
   ['tourism', /^(museum|zoo|aquarium)$/, 1],
   ['tourism', /^(attraction|viewpoint)$/, 4],
   ['tourism', /^gallery$/, 7],
+  ['tourism', /^artwork$/, 12],
+  ['historic', /^(monument|memorial|castle)$/, 12],
+  ['amenity', /^(restaurant|fountain)$/, 12],
+  // Office towers would crowd out the station and the square they are named after.
+  ['building', /./, 25],
   ['leisure', /^stadium$/, 1],
   ['leisure', /^(park|garden|nature_reserve|sports_centre)$/, 4],
   ['place', /^square$/, 1],
@@ -223,8 +228,8 @@ for (const { e, links } of candidates) {
   const raw = (e.tags.name as string).replace(/[‘’]/g, "'").replace(/[–—]/g, '-');
   if (LANDMARK_SKIP.has(raw)) continue;
   const rule = RULES.find(([key, value]) => value.test(e.tags[key] ?? ''));
-  // Office towers named after their address would crowd out the street itself.
-  const need = LANDMARK_KEEP.has(raw) ? 0 : (rule?.[2] ?? (/^\d/.test(raw) ? 99 : 12));
+  // A name that starts with a number is an address, and there are better ways to look those up.
+  const need = LANDMARK_KEEP.has(raw) ? 0 : /^\d/.test(raw) ? 999 : (rule?.[2] ?? 12);
   if (links < need) continue;
   const name = LANDMARK_RENAME[raw] ?? raw;
   const at = middle(e);

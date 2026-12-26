@@ -336,7 +336,7 @@ const meters = (a: LatLon, b: LatLon) => Math.hypot((a.lat - b.lat) * 111_050, (
 
 /** What we can answer without a connection. Empty until `loadSearch` has finished. */
 export function searchLocal(query: string, limit = 8, near?: LatLon): SearchHit[] {
-  const typed = words(query.replace(/[\s,]+(nyc|ny|new york( city)?)\s*$/i, ''));
+  const typed = words(query.replace(/([\s,]+(nyc|ny|usa|new york( city)?))+\s*$/i, ''));
   const asked = typed.filter((word) => !FILLER.has(word));
   const names = asked.filter((word) => !STATION_WORDS.has(word));
   const wantsStation = names.length < asked.length;
