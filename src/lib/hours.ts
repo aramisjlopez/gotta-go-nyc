@@ -58,15 +58,11 @@ function addDays(ymd: string, days: number): string {
   return new Date(Date.parse(`${ymd}T12:00:00Z`) + days * DAY * MINUTE).toISOString().slice(0, 10);
 }
 
-/** `from` and `to` are `MM-DD`, inclusive. A season may run over New Year. */
-function inSeason(ymd: string, { from, to }: { from: string; to: string }): boolean {
-  const day = ymd.slice(5);
-  return from <= to ? day >= from && day <= to : day >= from || day <= to;
-}
-
 /** A New York calendar day as real moments. It lasts 23 or 25 hours when the clocks change. */
 interface CalendarDay {
   ymd: string;
+  /** `MM-DD`, for seasons. */
+  md: string;
   weekday: number;
   start: number;
   end: number;
@@ -74,15 +70,32 @@ interface CalendarDay {
   dusk: number;
 }
 
+/** `from` and `to` are `MM-DD`, inclusive. A season may run over New Year. */
+function inSeason({ md }: CalendarDay, { from, to }: { from: string; to: string }): boolean {
+  return from <= to ? md >= from && md <= to : md >= from || md <= to;
+}
+
 const calendar = new Map<string, CalendarDay>();
 
 function calendarDay(ymd: string): CalendarDay {
   let day = calendar.get(ymd);
   if (!day) {
-    day = { ymd, weekday: weekdayOf(ymd), start: midnight(ymd), end: midnight(addDays(ymd, 1)), ...sunTimes(ymd) };
+    const start = midnight(ymd);
+    const end = midnight(addDays(ymd, 1));
+    day = { ymd, md: ymd.slice(5), weekday: weekdayOf(ymd), start, end, ...sunTimes(ymd) };
     calendar.set(ymd, day);
   }
   return day;
+}
+
+/** Yesterday, today and the week ahead. Kept, because the whole list is asked about the same day again and again. */
+let days: CalendarDay[] = [];
+
+function daysAround(today: string): CalendarDay[] {
+  if (days[1]?.ymd !== today) {
+    days = Array.from({ length: AHEAD + 2 }, (_, i) => calendarDay(addDays(today, i - 1)));
+  }
+  return days;
 }
 
 function midnight(ymd: string): number {
@@ -103,58 +116,58 @@ function moment(day: CalendarDay, minutes: number): number {
 
 /** The usual hours for that day of the year, without holidays. */
 function usual(hours: Hours, day: CalendarDay): Span[] | null {
-  const season = hours.seasons?.find((s) => inSeason(day.ymd, s));
+  const season = hours.seasons?.find((s) => inSeason(day, s));
   return (season?.week ?? hours.week)[day.weekday] ?? null;
 }
 
 const spansOn = (hours: Hours, day: CalendarDay) => hours.dates?.[day.ymd] ?? usual(hours, day);
 
-const moments = (spans: Span[] | null, day: CalendarDay) =>
-  (spans ?? []).map(([open, close]): Span => [moment(day, open), moment(day, close)]);
-
-/** Every stretch of being open from yesterday to a week from now. Stretches that touch are joined. */
-function stretches(hours: Hours, today: string): Span[] {
-  const joined: Span[] = [];
-  for (let i = -1; i <= AHEAD; i++) {
-    const day = calendarDay(addDays(today, i));
-    for (const [open, close] of moments(spansOn(hours, day), day)) {
-      const last = joined[joined.length - 1];
-      if (last && open <= last[1]) last[1] = Math.max(last[1], close);
-      else joined.push([open, close]);
+/**
+ * When the stretch we are in ends, or when the next one starts. Walks from yesterday (for hours that run past
+ * midnight) and stops at the answer, which is nearly always today or tomorrow. Stretches that touch count as one.
+ */
+function around(hours: Hours, days: CalendarDay[], now: number): { closes?: number; opens?: number } {
+  let closes = 0;
+  for (const day of days) {
+    for (const span of spansOn(hours, day) ?? []) {
+      const open = moment(day, span[0]);
+      if (closes ? open > closes : open > now) return closes ? { closes } : { opens: open };
+      const close = moment(day, span[1]);
+      if (close > now && close > closes) closes = close;
     }
   }
-  return joined;
+  return closes ? { closes } : {};
 }
+
+const laterOn = (hours: Hours, day: CalendarDay) => !!hours.atLeast && !hours.dates?.[day.ymd] && inSeason(day, LATER);
 
 /** Whether today's closing time is only the earliest one, because the place stays open later in the warm months. */
 export function staysLater(hours: Hours | null, at: Date = new Date()): boolean {
-  const ymd = newYork(at).ymd;
-  return !!hours?.atLeast && !hours.dates?.[ymd] && inSeason(ymd, LATER);
+  return !!hours && laterOn(hours, calendarDay(newYork(at).ymd));
 }
 
+/** Asked for every place on every step someone walks, so it has to stay cheap: about a microsecond each. */
 export function openNow(place: Pick<Place, 'hours' | 'status'>, at: Date = new Date()): OpenNow {
-  const today = calendarDay(newYork(at).ymd);
-  if (place.status === 'gone') return { state: 'closed', why: 'gone' };
-  if (place.status === 'closed') return { state: 'closed', why: 'repairs' };
-  if (place.status === 'winter' && inSeason(today.ymd, COLD)) return { state: 'closed', why: 'winter' };
-  const { hours } = place;
+  const { hours, status } = place;
+  if (status === 'gone') return { state: 'closed', why: 'gone' };
+  if (status === 'closed') return { state: 'closed', why: 'repairs' };
+  const days = daysAround(newYork(at).ymd);
+  const today = days[1] as CalendarDay;
+  if (status === 'winter' && inSeason(today, COLD)) return { state: 'closed', why: 'winter' };
   if (!hours) return { state: 'unknown' };
 
   const now = at.getTime();
-  const later = staysLater(hours, at);
-  const all = stretches(hours, today.ymd);
-  const current = all.find(([open, close]) => now >= open && now < close);
-  if (current) {
-    const close = current[1];
-    if (close >= calendarDay(addDays(today.ymd, AHEAD)).end) return { state: 'open', allDay: true };
-    return { state: close - now <= SOON && !later ? 'closing' : 'open', closesAt: close };
+  const later = laterOn(hours, today);
+  const { closes, opens } = around(hours, days, now);
+  if (closes) {
+    if (closes >= (days[AHEAD + 1] as CalendarDay).end) return { state: 'open', allDay: true };
+    return { state: closes - now <= SOON && !later ? 'closing' : 'open', closesAt: closes };
   }
 
   const spans = spansOn(hours, today);
   if (!spans) return { state: 'unknown' };
-  const next = all.find(([open]) => open > now)?.[0];
-  const opensAt = next === undefined ? {} : { opensAt: next };
-  const closedToday = moments(spans, today).some(([, close]) => close <= now);
+  const opensAt = opens ? { opensAt: opens } : {};
+  const closedToday = spans.some((span) => moment(today, span[1]) <= now);
   if (later && closedToday && now < today.dusk) return { state: 'maybe', ...opensAt };
   return { state: 'closed', why: isHoliday(hours, today, now) ? 'holiday' : 'hours', ...opensAt };
 }
@@ -165,7 +178,7 @@ function isHoliday(hours: Hours, today: CalendarDay, now: number): boolean {
   if (!dated) return false;
   const normal = usual(hours, today);
   if (dated.length === 0) return normal?.length !== 0;
-  return moments(normal, today).some(([open, close]) => now >= open && now < close);
+  return !!normal?.some(([open, close]) => now >= moment(today, open) && now < moment(today, close));
 }
 
 /** One line of the hours table in the details. The words are up to the app. */
@@ -208,7 +221,7 @@ export function hoursTable(hours: Hours | null, at: Date = new Date()): HoursRow
         })) ?? null,
       allDay: spans?.length === 1 && spans[0]?.[0] === 0 && spans[0][1] === DAY,
       special: !!hours.dates?.[day.ymd] && JSON.stringify(spans) !== JSON.stringify(usual(hours, day)),
-      orLater: !!hours.atLeast && !hours.dates?.[day.ymd] && !!spans?.length && inSeason(day.ymd, LATER),
+      orLater: !!spans?.length && laterOn(hours, day),
     };
   });
 }
