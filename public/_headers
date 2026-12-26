@@ -1,0 +1,33 @@
+# Read by Cloudflare Pages, and by `npm run preview` so that you test with the same rules.
+#
+# What the page may load: itself, the map tiles, the city's address search and the open data feed. Nothing else, so there
+# is no way to add a tracker by accident. INLINE_SCRIPT_HASH is filled in by scripts/site/build.ts.
+#
+# Two rules that match one address are joined with a comma, so Cache-Control is set by one rule only.
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' INLINE_SCRIPT_HASH; style-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org https://geosearch.planninglabs.nyc https://aramisjlopez.github.io; worker-src 'self' blob:; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Permissions-Policy: geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), camera=(), microphone=(), payment=(), usb=()
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Cross-Origin-Opener-Policy: same-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+  Access-Control-Allow-Origin: *
+
+/map/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/brand/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/sw.js
+  Cache-Control: no-cache

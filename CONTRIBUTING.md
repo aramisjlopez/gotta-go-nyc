@@ -108,7 +108,7 @@ Every place people added or corrected is one small file, so two people never col
 ## For maintainers
 
 - Add `approved` to a data issue and the pull request writes itself. If the script can't read the form, it says what is
-  missing in a comment. Edit the issue, then remove the label and add it again.
+  missing in a comment and takes the label off. Edit the issue and add the label again.
 - Once a day the taps people made in the app are gathered into one issue labeled `digest`. Nothing in it goes live by itself.
 - If a daily refresh would change too much at once, it stops and opens an issue. Read it before you run it again.
 - Setting up your own copy of the site: [docs/HOSTING.md](docs/HOSTING.md).

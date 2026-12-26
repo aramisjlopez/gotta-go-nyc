@@ -1,0 +1,36 @@
+# Once a day: what people sent from the app, in one issue for the maintainers. Without the secret DIGEST_TOKEN it says so
+# and stops.
+name: What people told us
+
+on:
+  schedule:
+    - cron: "43 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    name: Collect
+    if: github.repository == 'aramisjlopez/gotta-go-nyc' || vars.PUBLISH == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Needs no packages, so there is nothing to install next to the secret.
+      - run: node scripts/repo/digest.ts
+        env:
+          DIGEST_TOKEN: ${{ secrets.DIGEST_TOKEN }}
+          GH_TOKEN: ${{ github.token }}

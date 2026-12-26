@@ -1,0 +1,100 @@
+# Every change on main goes out: the open data to GitHub Pages, the site to Cloudflare Pages.
+#
+# The data goes first and does not wait for the browser tests. Phones look there for a newer list, so a correction reaches
+# people within minutes, whatever happens to the rest.
+#
+# In a fork this does nothing until you set the repository variable PUBLISH to "yes". docs/HOSTING.md has the steps.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # refresh-data.yml calls this: a commit made by a workflow does not start other workflows by itself.
+  workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: false
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  data:
+    name: Open data
+    if: github.repository == 'aramisjlopez/gotta-go-nyc' || vars.PUBLISH == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Needs no packages, so there is nothing to install. It refuses to write a list that is broken.
+      - run: node scripts/site/feed.ts feed
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: feed
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  checks:
+    name: Checks
+    if: github.repository == 'aramisjlopez/gotta-go-nyc' || vars.PUBLISH == 'yes'
+    uses: ./.github/workflows/ci.yml
+
+  site:
+    name: Site
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'gottagonyc' }}
+      WRANGLER_SEND_METRICS: "false"
+      WRANGLER: wrangler@4.177.0
+    steps:
+      - name: Is there a place to deploy to?
+        id: host
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "No Cloudflare account is connected, so the site was checked but not deployed. The open data is out. docs/HOSTING.md says how to connect one." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.host.outputs.ready
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - if: steps.host.outputs.ready
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.host.outputs.ready
+        run: npm ci --ignore-scripts
+      - if: steps.host.outputs.ready
+        run: npm run build
+      # The reports storage first: the site is bound to it by name.
+      - if: steps.host.outputs.ready
+        run: npx --yes "$WRANGLER" deploy --config workers/reports/wrangler.toml
+      - if: steps.host.outputs.ready
+        run: npx --yes "$WRANGLER" pages deploy --project-name "$PROJECT" --branch main --commit-dirty=true
