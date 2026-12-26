@@ -1,0 +1,232 @@
+/* The pages that are written at build time, before the app takes over. Colors and sizes come from src/styles/tokens.css. */
+
+/* The app fills the screen and scrolls inside itself. These pages scroll like any other page. */
+html:has(.page),
+html:has(.page) body,
+html:has(.page) #app {
+  position: static;
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
+.page {
+  box-sizing: border-box;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: var(--s4) max(var(--s4), var(--safe-right)) calc(var(--s12) + var(--safe-bottom))
+    max(var(--s4), var(--safe-left));
+  color: var(--ink);
+  font: 400 var(--text-lead) / 1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+.page a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.page h1 {
+  margin: var(--s3) 0 var(--s2);
+  font-size: var(--text-head);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.page h2 {
+  margin: var(--s8) 0 var(--s2);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.page h3 {
+  margin: var(--s5) 0 var(--s1);
+  font-size: var(--text-lead);
+  font-weight: 600;
+}
+
+.page p {
+  margin: 0 0 var(--s3);
+}
+
+.page ul,
+.page ol {
+  margin: 0 0 var(--s3);
+  padding-left: 1.2em;
+}
+
+.page-top a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--tap);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.page .page-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.page-crumbs li + li::before {
+  content: "/";
+  margin: 0 var(--s2);
+  color: var(--ink-3);
+}
+
+.page-crumbs a {
+  display: inline-block;
+  padding: var(--s2) 0;
+}
+
+.page-lead {
+  color: var(--ink-2);
+}
+
+.page-status {
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r2);
+  background: var(--shut-wash);
+  color: var(--shut);
+}
+
+.page-sign {
+  margin: var(--s4) 0;
+  padding: var(--s5);
+  border-radius: var(--r3);
+  background: var(--sign);
+  color: var(--on-sign);
+}
+
+.page-sign > :first-child {
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.page-sign > :last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin: var(--s4) 0 0;
+}
+
+.page a.page-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--s5);
+  border-radius: var(--r2);
+  background: var(--go);
+  color: var(--on-go);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page a.page-go:active {
+  background: var(--go-press);
+}
+
+.page table,
+.page dl {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+.page th,
+.page td,
+.page dl > div {
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.page dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+.page td,
+.page dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.page th {
+  padding-right: var(--s4);
+}
+
+.page .page-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-list li {
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-list a {
+  display: inline-block;
+  padding: var(--s1) 0;
+  font-weight: 600;
+}
+
+.page-list p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-body);
+}
+
+.page .page-columns {
+  columns: 15rem;
+  padding: 0;
+  list-style: none;
+}
+
+.page-columns li {
+  break-inside: avoid;
+  color: var(--ink-3);
+}
+
+.page-columns a {
+  display: inline-block;
+  padding: var(--s2) 0;
+  color: var(--ink);
+}
+
+.page-foot {
+  margin-top: var(--s10);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.page-foot a {
+  display: inline-block;
+  margin-right: var(--s4);
+  padding: var(--s3) 0;
+}
+
+.page a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
