@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: I need a bathroom right now
+    url: https://gottagonyc.pages.dev/?now
+    about: The nearest one that is open.
+  - name: Report a security problem in private
+    url: https://github.com/aramisjlopez/gotta-go-nyc/security/advisories/new
+    about: Only the maintainers can read it.

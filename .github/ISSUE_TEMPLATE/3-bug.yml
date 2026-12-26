@@ -1,0 +1,32 @@
+name: Something in the app is broken
+description: A button that does nothing, a map that stays blank, text you can't read.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you get? A picture helps.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, and browser
+      placeholder: iPhone 13, Safari
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The app shows it at the bottom of the About page.
+  - type: checkboxes
+    id: when
+    attributes:
+      label: Does it happen
+      options:
+        - label: every time
+        - label: without a connection, or with a weak one
+        - label: with a screen reader, a keyboard or large text
