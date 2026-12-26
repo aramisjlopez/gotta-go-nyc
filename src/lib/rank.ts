@@ -16,6 +16,8 @@ const PACE = 80;
 const DOUBT = 10;
 /** Minutes. Enough to get in and out before they lock up. */
 const NEEDED = 5;
+/** Minutes. Nobody walks longer than this, so there is no telling what is open at the end of it. */
+const WALKABLE = 120;
 /** Meters. This close, the way there is not along a street. */
 const HERE = 80;
 /** How much longer a walk is than the straight line, as a rule of thumb: the middle of 3,700 walks measured. */
@@ -24,11 +26,11 @@ const DETOUR = 1.3;
 const M_LAT = 111_050;
 const M_LON = 84_400;
 
-/** Search the streets this far out, and once more to the second distance when that leaves too little. */
+/** Search the streets this far out, and farther only when that leaves too little. */
 const NEAR = 2_000;
-const FAR = 6_000;
-/** Places on the list that should have a real distance, not a guess. */
-const PLENTY = 15;
+const FARTHER = [3_500, 6_000];
+/** Good places on the list that should have a real distance, not a guess. */
+const PLENTY = 8;
 
 function walk(from: LatLon, to: LatLon, reach: Reach | null, limit: number): Walk {
   const north = (to.lat - from.lat) * M_LAT;
@@ -61,7 +63,9 @@ export function walkBetween(from: LatLon, to: LatLon): Walk {
   const reach = reachFrom(from);
   const straight = Math.hypot((to.lat - from.lat) * M_LAT, (to.lon - from.lon) * M_LON);
   let result = walk(from, to, reach, Math.max(NEAR, straight * 1.6));
-  if (reach && reach.limit < FAR && result.meters >= reach.limit) result = walk(from, to, reach, FAR);
+  for (const limit of FARTHER) {
+    if (reach && result.meters >= reach.limit && reach.limit < limit) result = walk(from, to, reach, limit);
+  }
   return result;
 }
 
@@ -100,7 +104,7 @@ export function matches(place: Place, filters: Filters, at: Date = new Date()): 
 
 /** Will the door be open when they get there? 0: yes. 1: perhaps. 2: no. */
 function doubt(place: Place, now: OpenNow, meters: number, at: Date): 0 | 1 | 2 {
-  const arrive = at.getTime() + (meters / PACE) * 60_000;
+  const arrive = at.getTime() + Math.min(meters / PACE, WALKABLE) * 60_000;
   let { state, closesAt } = now;
   // Something changes on the way: look again for the moment they arrive.
   if ((closesAt !== undefined && closesAt <= arrive) || (now.opensAt !== undefined && now.opensAt <= arrive)) {
@@ -126,13 +130,15 @@ export function rank(places: Place[], from: LatLon, filters: Filters, at: Date =
       const { place, open: now, walk: way } = row.result;
       row.doubt = doubt(place, now, way.meters, at);
       row.cost = way.meters / PACE + row.doubt * DOUBT;
-      if (row.doubt === 0 && way.meters < NEAR) good++;
+      if (row.doubt === 0 && reach && way.meters < reach.limit) good++;
     }
     return good;
   };
-  if (judge() < PLENTY && reach) {
-    for (const row of rows) row.result.walk = walk(from, row.result.place, reach, FAR);
-    judge();
+  let good = judge();
+  for (const limit of FARTHER) {
+    if (!reach || good >= PLENTY) break;
+    for (const row of rows) row.result.walk = walk(from, row.result.place, reach, limit);
+    good = judge();
   }
   return rows
     .sort(
