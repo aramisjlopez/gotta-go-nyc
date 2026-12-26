@@ -114,6 +114,7 @@ describe('the safety gate', () => {
     audit: new Audit(),
     warnings: [],
     counts,
+    brooklyn: { checked: '2026-12-25', closed: [], branches: [] },
     today: '2026-12-25',
   });
 

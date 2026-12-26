@@ -51,7 +51,8 @@ longer than a day or two: closed for construction, gone for good, wrong hours, w
    request that names you.
 3. The pull request is merged, and the open data feed and the app pick it up the same day.
 
-The rest of the list comes straight from the city, the MTA and the libraries, and is refreshed every day.
+The rest of the list comes straight from the city, the MTA and the libraries. The city's and the MTA's data is refreshed every
+day. Library closings need a person: run `npm run data -- --refresh` on your own computer and open a pull request.
 [docs/DATA.md](docs/DATA.md) says how, and which source wins when two of them disagree.
 
 ## 3. Build something

@@ -137,6 +137,10 @@ is real, use `--accept`.
 | [OpenStreetMap](https://www.openstreetmap.org/copyright)                                                                          | A check on our pins, and a hint of what we miss                                           |
 | The venue's own website                                                                                                           | For places people add, one file each in `data/spots/`. None yet                           |
 
+The Brooklyn library's website answers a computer at home and turns GitHub's servers away. So the daily refresh keeps the
+library's last answer (`data/snapshots/bpl-branches.json`) with the date it was read, and says so in its log. To update it, run
+`npm run data -- --refresh` on your own computer and open a pull request.
+
 ### What is left out, and why
 
 - **The city's automatic public toilets.** They cost 25 cents, so they are not free, although the city's list says

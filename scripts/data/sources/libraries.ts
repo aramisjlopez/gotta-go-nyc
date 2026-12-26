@@ -12,7 +12,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import type { Hours, SourceId, Span, Week } from '../../../src/lib/types.ts';
 import type { Audit, Draft } from '../lib/draft.ts';
-import { dataset, download, downloadJson } from '../lib/fetch.ts';
+import { dataset, download, downloadJson, SourceError } from '../lib/fetch.ts';
 import { parseHours } from '../lib/hours-text.ts';
 import { bare, daysBetween, tidyAddress } from '../lib/text.ts';
 import { holidays } from './city.ts';
@@ -70,7 +70,15 @@ export interface BranchSnapshot {
   branches: Record<string, { name: string; hours: string }>;
 }
 
+/** What the library's own site says: which branches are shut, and the days all of them are. */
+export interface BrooklynAnswer {
+  checked: string;
+  closed: string[];
+  branches: Branch[];
+}
+
 export const SNAPSHOT = 'data/snapshots/bpl-hours.json';
+export const BRANCHES = 'data/snapshots/bpl-branches.json';
 export const BPL_MAP = 'https://www.bklynlibrary.org/api/locations/v1/map';
 export const BPL_CLOSINGS = 'https://www.bklynlibrary.org/locations/closings';
 
@@ -82,14 +90,51 @@ export interface Libraries {
   brooklynHours: BranchSnapshot | null;
   /** Days every Brooklyn branch is closed. */
   brooklynClosed: string[];
+  /** The answer behind `brooklyn` and `brooklynClosed`, to keep for a day when the site doesn't answer. */
+  brooklynAnswer: BrooklynAnswer;
+  /** Why that is the last answer and not today's, when it is. */
+  refused?: string;
   checked: string;
+  today: string;
+}
+
+async function askBrooklyn(): Promise<BrooklynAnswer> {
+  const map = await downloadJson<Branch[] | { locations: Branch[] }>('bpl-map.json', BPL_MAP);
+  const closings = await download('bpl-closings.html', BPL_CLOSINGS);
+  const branches = Array.isArray(map.data) ? map.data : map.data.locations;
+  return {
+    checked: map.day,
+    closed: closingDays(closings.text),
+    branches: branches.map(({ title, address, branchid, path, status }) => ({
+      title,
+      address,
+      branchid,
+      path,
+      status,
+    })),
+  };
+}
+
+/**
+ * The library's site turns some servers away, GitHub's among them. That is their choice. We use the last answer a person's
+ * own computer got, with the date it was read, so it doesn't stop the rest of the list from being refreshed.
+ */
+export async function orLastAnswer(
+  ask: () => Promise<BrooklynAnswer>,
+  last: BrooklynAnswer | null,
+): Promise<{ answer: BrooklynAnswer; refused?: string }> {
+  try {
+    return { answer: await ask() };
+  } catch (error) {
+    if (!(error instanceof SourceError) || !last) throw error;
+    return { answer: last, refused: error.message };
+  }
 }
 
 export async function loadLibraries(today: string): Promise<Libraries> {
   const centers = await dataset<CenterRow>('data.cityofnewyork.us', 'sejx-2gn3', { $where: "calendar_year='2026'" });
-  const map = await downloadJson<Branch[] | { locations: Branch[] }>('bpl-map.json', BPL_MAP);
-  const closings = await download('bpl-closings.html', BPL_CLOSINGS);
-  const branches = Array.isArray(map.data) ? map.data : map.data.locations;
+  const last = existsSync(BRANCHES) ? (JSON.parse(readFileSync(BRANCHES, 'utf8')) as BrooklynAnswer) : null;
+  const { answer, refused } = await orLastAnswer(askBrooklyn, last);
   return {
     centers: new Map(
       centers.rows
@@ -101,10 +146,13 @@ export async function loadLibraries(today: string): Promise<Libraries> {
         }),
     ),
     centersUpdated: centers.updated,
-    brooklyn: new Map(branches.map((b) => [bare(b.title), b])),
+    brooklyn: new Map(answer.branches.map((b) => [bare(b.title), b])),
     brooklynHours: existsSync(SNAPSHOT) ? (JSON.parse(readFileSync(SNAPSHOT, 'utf8')) as BranchSnapshot) : null,
-    brooklynClosed: closingDays(closings.text).filter((day) => day >= today),
-    checked: map.day,
+    brooklynClosed: answer.closed.filter((day) => day >= today),
+    brooklynAnswer: answer,
+    ...(refused && { refused }),
+    checked: answer.checked,
+    today,
   };
 }
 
@@ -170,7 +218,7 @@ export function applyLibrary(draft: Draft, libraries: Libraries, audit: Audit): 
   applyHours(draft, center, audit);
   const system = ANNOUNCED[draft.operator ?? ''];
   if (!draft.hours || !system) return;
-  draft.hours = withAnnounced(draft.hours, draft.operator ?? '', libraries.checked);
+  draft.hours = withAnnounced(draft.hours, draft.operator ?? '', libraries.today);
   draft.sources.push({ id: system.id, url: system.url, checked: system.checked });
 }
 

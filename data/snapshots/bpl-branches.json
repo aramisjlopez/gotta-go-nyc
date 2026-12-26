@@ -1,0 +1,502 @@
+{
+  "checked": "2026-12-25",
+  "closed": [
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-18",
+    "2027-02-15",
+    "2027-03-28",
+    "2027-05-29",
+    "2027-05-30",
+    "2027-05-31",
+    "2027-06-18",
+    "2027-06-19"
+  ],
+  "branches": [
+    {
+      "title": "Adams Street Library",
+      "address": "9 Adams Street (between John and Plymouth) Brooklyn, NY 11201",
+      "branchid": "88",
+      "path": "https://www.bklynlibrary.org/locations/adams-street",
+      "status": "0"
+    },
+    {
+      "title": "Arlington Library",
+      "address": "203 Arlington Ave. at Warwick St. Brooklyn, NY 11207",
+      "branchid": "21",
+      "path": "https://www.bklynlibrary.org/locations/arlington",
+      "status": "3"
+    },
+    {
+      "title": "Bay Ridge Library",
+      "address": "7223 Ridge Blvd. at 73rd St. Brooklyn, NY 11209",
+      "branchid": "28",
+      "path": "https://www.bklynlibrary.org/locations/bay-ridge",
+      "status": "0"
+    },
+    {
+      "title": "Bedford Library",
+      "address": "496 Franklin Avenue Brooklyn, NY 11238",
+      "branchid": "22",
+      "path": "https://www.bklynlibrary.org/locations/bedford",
+      "status": "0"
+    },
+    {
+      "title": "Bedford Library Learning Center",
+      "address": "496 Franklin Avenue Brooklyn, NY 11238",
+      "branchid": "22L",
+      "path": "https://www.bklynlibrary.org/locations/bedford-learning-center",
+      "status": "0"
+    },
+    {
+      "title": "Borough Park Library",
+      "address": "1265 43rd St. at 13th Ave. Brooklyn, NY 11219",
+      "branchid": "25",
+      "path": "https://www.bklynlibrary.org/locations/borough-park",
+      "status": "3"
+    },
+    {
+      "title": "Brighton Beach Library",
+      "address": "16 Brighton First Rd. at Brighton Beach Ave. Brooklyn, NY 11235",
+      "branchid": "24",
+      "path": "https://www.bklynlibrary.org/locations/brighton-beach",
+      "status": "0"
+    },
+    {
+      "title": "Brooklyn Heights Library",
+      "address": "286 Cadman Plaza West Brooklyn, NY 11201",
+      "branchid": "50",
+      "path": "https://www.bklynlibrary.org/locations/brooklyn-heights",
+      "status": "0"
+    },
+    {
+      "title": "Brower Park Library",
+      "address": "155 Brooklyn Ave Brooklyn, NY 11213",
+      "branchid": "79",
+      "path": "https://www.bklynlibrary.org/locations/brower-park",
+      "status": "0"
+    },
+    {
+      "title": "Brownsville Library",
+      "address": "61 Glenmore Ave. at Watkins St. Brooklyn, NY 11212",
+      "branchid": "27",
+      "path": "https://www.bklynlibrary.org/locations/brownsville",
+      "status": "3"
+    },
+    {
+      "title": "Bushwick Library",
+      "address": "340 Bushwick Avenue Brooklyn, NY 11206",
+      "branchid": "29",
+      "path": "https://www.bklynlibrary.org/locations/bushwick",
+      "status": "3"
+    },
+    {
+      "title": "Canarsie Library",
+      "address": "1580 Rockaway Pkwy. at Ave. J Brooklyn, NY 11236",
+      "branchid": "34",
+      "path": "https://www.bklynlibrary.org/locations/canarsie",
+      "status": "3"
+    },
+    {
+      "title": "Carroll Gardens Library",
+      "address": "396 Clinton Street Brooklyn, NY 11201",
+      "branchid": "31",
+      "path": "https://www.bklynlibrary.org/locations/carroll-gardens",
+      "status": "0"
+    },
+    {
+      "title": "Center for Brooklyn History",
+      "address": "128 Pierrepont Street Brooklyn, NY 11201",
+      "branchid": "91",
+      "path": "https://www.bklynlibrary.org/locations/center-for-brooklyn-history",
+      "status": "0"
+    },
+    {
+      "title": "Central Library",
+      "address": "10 Grand Army Plaza Brooklyn, NY 11238",
+      "branchid": "01",
+      "path": "https://www.bklynlibrary.org/locations/central",
+      "status": "0"
+    },
+    {
+      "title": "Central Library Learning Center",
+      "address": "10 Grand Army Plaza Brooklyn, NY 11238",
+      "branchid": "94L",
+      "path": "https://www.bklynlibrary.org/locations/central-learning-center",
+      "status": "0"
+    },
+    {
+      "title": "Clarendon Library",
+      "address": "2035 Nostrand Ave. Brooklyn, NY 11210",
+      "branchid": "33",
+      "path": "https://www.bklynlibrary.org/locations/clarendon",
+      "status": "0"
+    },
+    {
+      "title": "Clinton Hill Library",
+      "address": "380 Washington Ave. Brooklyn, NY 11238",
+      "branchid": "83",
+      "path": "https://www.bklynlibrary.org/locations/clinton-hill",
+      "status": "0"
+    },
+    {
+      "title": "Coney Island Library",
+      "address": "1901 Mermaid Ave. (Near W. 19th St.) Brooklyn, NY 11224",
+      "branchid": "32",
+      "path": "https://www.bklynlibrary.org/locations/coney-island",
+      "status": "0"
+    },
+    {
+      "title": "Cortelyou Library",
+      "address": "1305 Cortelyou Rd. at Argyle Rd. Brooklyn, NY 11226",
+      "branchid": "87",
+      "path": "https://www.bklynlibrary.org/locations/cortelyou",
+      "status": "0"
+    },
+    {
+      "title": "Crown Heights Library",
+      "address": "560 New York Ave. at Maple St. Brooklyn, NY 11225",
+      "branchid": "30",
+      "path": "https://www.bklynlibrary.org/locations/crown-heights",
+      "status": "0"
+    },
+    {
+      "title": "Cypress Hills Library",
+      "address": "1197 Sutter Ave. at Crystal St. Brooklyn, NY 11208",
+      "branchid": "65",
+      "path": "https://www.bklynlibrary.org/locations/cypress-hills",
+      "status": "0"
+    },
+    {
+      "title": "DeKalb Library",
+      "address": "790 Bushwick Ave. at DeKalb Ave. Brooklyn, NY 11221",
+      "branchid": "35",
+      "path": "https://www.bklynlibrary.org/locations/dekalb",
+      "status": "0"
+    },
+    {
+      "title": "Dyker Library",
+      "address": "8202 13th Ave. (@ 82nd St.) Brooklyn, NY 11228",
+      "branchid": "82",
+      "path": "https://www.bklynlibrary.org/locations/dyker",
+      "status": "0"
+    },
+    {
+      "title": "East Flatbush Library",
+      "address": "9612 Church Ave Brooklyn, NY 11212",
+      "branchid": "36",
+      "path": "https://www.bklynlibrary.org/locations/east-flatbush",
+      "status": "0"
+    },
+    {
+      "title": "Eastern Parkway Learning Center",
+      "address": "1044 Eastern Parkway - 2nd Floor Brooklyn, NY 11213",
+      "branchid": "37L",
+      "path": "https://www.bklynlibrary.org/locations/eastern-parkway-learning-center",
+      "status": "3"
+    },
+    {
+      "title": "Eastern Parkway Pop-Up Library",
+      "address": "1615 St. Johns Place Brooklyn, NY 11213",
+      "branchid": "37",
+      "path": "https://www.bklynlibrary.org/locations/eastern-parkway",
+      "status": "0"
+    },
+    {
+      "title": "Flatbush Learning Center",
+      "address": "22 Linden Blvd. at Flatbush Ave. Brooklyn, NY 11226",
+      "branchid": "38L",
+      "path": "https://www.bklynlibrary.org/locations/flatbush-learning-center",
+      "status": "0"
+    },
+    {
+      "title": "Flatbush Library",
+      "address": "22 Linden Blvd. at Flatbush Ave. Brooklyn, NY 11226",
+      "branchid": "38",
+      "path": "https://www.bklynlibrary.org/locations/flatbush",
+      "status": "0"
+    },
+    {
+      "title": "Flatlands Library",
+      "address": "2065 Flatbush Ave. at Ave. P Brooklyn, NY 11234",
+      "branchid": "39",
+      "path": "https://www.bklynlibrary.org/locations/flatlands",
+      "status": "0"
+    },
+    {
+      "title": "Fort Hamilton Library",
+      "address": "9424 Fourth Ave. Brooklyn, NY 11209",
+      "branchid": "40",
+      "path": "https://www.bklynlibrary.org/locations/fort-hamilton",
+      "status": "0"
+    },
+    {
+      "title": "Gerritsen Beach Library",
+      "address": "2808 Gerritsen Ave. Brooklyn, NY 11229",
+      "branchid": "66",
+      "path": "https://www.bklynlibrary.org/locations/gerritsen-beach",
+      "status": "0"
+    },
+    {
+      "title": "Gravesend Library",
+      "address": "303 Ave. X at West. 2nd St. Brooklyn, NY 11223",
+      "branchid": "74",
+      "path": "https://www.bklynlibrary.org/locations/gravesend",
+      "status": "0"
+    },
+    {
+      "title": "Greenpoint Library and Environmental Education Center",
+      "address": "107 Norman Ave. at Leonard St. Brooklyn, NY 11222",
+      "branchid": "41",
+      "path": "https://www.bklynlibrary.org/locations/greenpoint",
+      "status": "0"
+    },
+    {
+      "title": "Highlawn Library",
+      "address": "1664 W. 13th St. Brooklyn, NY 11223",
+      "branchid": "42",
+      "path": "https://www.bklynlibrary.org/locations/highlawn",
+      "status": "0"
+    },
+    {
+      "title": "Homecrest Library",
+      "address": "2525 Coney Island Ave. at Ave. V Brooklyn, NY 11223",
+      "branchid": "76",
+      "path": "https://www.bklynlibrary.org/locations/homecrest",
+      "status": "0"
+    },
+    {
+      "title": "Jamaica Bay Library",
+      "address": "9727 Seaview Ave. at E. 98th St. near Rockaway Pkwy. Brooklyn, NY 11236",
+      "branchid": "81",
+      "path": "https://www.bklynlibrary.org/locations/jamaica-bay",
+      "status": "0"
+    },
+    {
+      "title": "Kensington Library",
+      "address": "4207 18th Avenue Brooklyn, NY 11218",
+      "branchid": "43",
+      "path": "https://www.bklynlibrary.org/locations/kensington",
+      "status": "0"
+    },
+    {
+      "title": "Kings Bay Library",
+      "address": "3650 Nostrand Ave. (near Ave. W) Brooklyn, NY 11229",
+      "branchid": "44",
+      "path": "https://www.bklynlibrary.org/locations/kings-bay",
+      "status": "0"
+    },
+    {
+      "title": "Kings Highway Library",
+      "address": "2115 Ocean Ave. Brooklyn, NY 11229",
+      "branchid": "45",
+      "path": "https://www.bklynlibrary.org/locations/kings-highway",
+      "status": "0"
+    },
+    {
+      "title": "Leonard Library",
+      "address": "81 Devoe St. at Leonard St. Brooklyn, NY 11211",
+      "branchid": "46",
+      "path": "https://www.bklynlibrary.org/locations/leonard",
+      "status": "0"
+    },
+    {
+      "title": "Library for Arts & Culture",
+      "address": "10 Lafayette Avenue, Second Floor Brooklyn, NY 11217",
+      "branchid": "58",
+      "path": "https://www.bklynlibrary.org/locations/library-for-arts-and-culture",
+      "status": "0"
+    },
+    {
+      "title": "Macon Library",
+      "address": "361 Lewis Ave. at Macon St. Brooklyn, NY 11233",
+      "branchid": "47",
+      "path": "https://www.bklynlibrary.org/locations/macon",
+      "status": "0"
+    },
+    {
+      "title": "Mapleton Library",
+      "address": "1702 60th Street Brooklyn, NY 11204",
+      "branchid": "49",
+      "path": "https://www.bklynlibrary.org/locations/mapleton",
+      "status": "3"
+    },
+    {
+      "title": "Marcy Library",
+      "address": "617 DeKalb Ave. at Nostrand Ave. Brooklyn, NY 11216",
+      "branchid": "59",
+      "path": "https://www.bklynlibrary.org/locations/marcy",
+      "status": "0"
+    },
+    {
+      "title": "McKinley Park Library",
+      "address": "6802 Fort Hamilton Pkwy (at 68th St.) Brooklyn, NY 11219",
+      "branchid": "67",
+      "path": "https://www.bklynlibrary.org/locations/mckinley-park",
+      "status": "0"
+    },
+    {
+      "title": "Midwood Library",
+      "address": "975 East 16th St. at Avenue J Brooklyn, NY 11230",
+      "branchid": "48",
+      "path": "https://www.bklynlibrary.org/locations/midwood",
+      "status": "3"
+    },
+    {
+      "title": "Mill Basin Library",
+      "address": "2385 Ralph Ave (near Ave N) Brooklyn, NY 11234",
+      "branchid": "68",
+      "path": "https://www.bklynlibrary.org/locations/mill-basin",
+      "status": "0"
+    },
+    {
+      "title": "New Lots Interim Library",
+      "address": "818 Schenck Avenue Brooklyn, NY 11207",
+      "branchid": "52",
+      "path": "https://www.bklynlibrary.org/locations/new-lots",
+      "status": "0"
+    },
+    {
+      "title": "New Lots Learning Center",
+      "address": "818 Schenck Avenue Brooklyn, NY 11207",
+      "branchid": "52L",
+      "path": "https://www.bklynlibrary.org/locations/new-lots-learning-center",
+      "status": "0"
+    },
+    {
+      "title": "New Utrecht Library",
+      "address": "1743 86th St. at Bay 17th St. Brooklyn, NY 11214",
+      "branchid": "51",
+      "path": "https://www.bklynlibrary.org/locations/new-utrecht",
+      "status": "0"
+    },
+    {
+      "title": "Pacific Library",
+      "address": "25 Fourth Ave. at Pacific St. Brooklyn, NY 11217",
+      "branchid": "69",
+      "path": "https://www.bklynlibrary.org/locations/pacific",
+      "status": "0"
+    },
+    {
+      "title": "Paerdegat Library",
+      "address": "850 E. 59th St. at Paerdegat Ave. South Brooklyn, NY 11234",
+      "branchid": "78",
+      "path": "https://www.bklynlibrary.org/locations/paerdegat",
+      "status": "0"
+    },
+    {
+      "title": "Park Slope Library",
+      "address": "431 6th Ave Brooklyn, NY 11215",
+      "branchid": "53",
+      "path": "https://www.bklynlibrary.org/locations/park-slope",
+      "status": "0"
+    },
+    {
+      "title": "Red Hook Pop-Up Library",
+      "address": "362 Van Brunt Street Brooklyn , NY 11231",
+      "branchid": "70",
+      "path": "https://www.bklynlibrary.org/locations/red-hook/interim-library",
+      "status": "0"
+    },
+    {
+      "title": "Rugby Library",
+      "address": "1000 Utica Ave. Brooklyn, NY 11203",
+      "branchid": "54",
+      "path": "https://www.bklynlibrary.org/locations/rugby",
+      "status": "0"
+    },
+    {
+      "title": "Ryder Library",
+      "address": "5902 23rd Ave. Brooklyn, NY 11204",
+      "branchid": "80",
+      "path": "https://www.bklynlibrary.org/locations/ryder",
+      "status": "0"
+    },
+    {
+      "title": "Saratoga Library",
+      "address": "8 Thomas S. Boyland St. at Macon St. Brooklyn, NY 11233",
+      "branchid": "57",
+      "path": "https://www.bklynlibrary.org/locations/saratoga",
+      "status": "0"
+    },
+    {
+      "title": "Sheepshead Bay Library",
+      "address": "2636 E. 14th St. at Ave. Z Brooklyn, NY 11235",
+      "branchid": "56",
+      "path": "https://www.bklynlibrary.org/locations/sheepshead-bay",
+      "status": "0"
+    },
+    {
+      "title": "Spring Creek Library",
+      "address": "12143 Flatlands Ave. at New Jersey Ave. Brooklyn, NY 11207",
+      "branchid": "85",
+      "path": "https://www.bklynlibrary.org/locations/spring-creek",
+      "status": "0"
+    },
+    {
+      "title": "Stone Avenue Library",
+      "address": "581 Mother Gaston Boulevard Brooklyn, NY 11212",
+      "branchid": "26",
+      "path": "https://www.bklynlibrary.org/locations/stone-avenue",
+      "status": "2"
+    },
+    {
+      "title": "Sunset Park Library",
+      "address": "5108 Fourth Avenue Brooklyn, NY 11220",
+      "branchid": "55",
+      "path": "https://www.bklynlibrary.org/locations/sunset-park",
+      "status": "0"
+    },
+    {
+      "title": "Teen Tech Center at The Annex",
+      "address": "1 John Street Brooklyn, NY 11201",
+      "branchid": "777",
+      "path": "https://www.bklynlibrary.org/locations/annex",
+      "status": "0"
+    },
+    {
+      "title": "The Othmer Library",
+      "address": "Center for Brooklyn History Brooklyn, NY 11201",
+      "branchid": "408",
+      "path": "https://www.bklynlibrary.org/cbh/about/visit",
+      "status": "0"
+    },
+    {
+      "title": "Ulmer Park Library",
+      "address": "2602 Bath Avenue at 26th Ave Brooklyn, NY 11214",
+      "branchid": "71",
+      "path": "https://www.bklynlibrary.org/locations/ulmer-park",
+      "status": "0"
+    },
+    {
+      "title": "Walt Whitman Library",
+      "address": "93 Saint Edwards Street Brooklyn, NY 11205",
+      "branchid": "62",
+      "path": "https://www.bklynlibrary.org/locations/walt-whitman",
+      "status": "0"
+    },
+    {
+      "title": "Washington Irving Library",
+      "address": "360 Irving Ave. (at Woodbine St.) Brooklyn, NY 11237",
+      "branchid": "61",
+      "path": "https://www.bklynlibrary.org/locations/washington-irving",
+      "status": "0"
+    },
+    {
+      "title": "Williamsburgh Library",
+      "address": "240 Division Ave. at Marcy Ave. Brooklyn, NY 11211",
+      "branchid": "60",
+      "path": "https://www.bklynlibrary.org/locations/williamsburgh",
+      "status": "0"
+    },
+    {
+      "title": "Windsor Terrace Library",
+      "address": "160 E. 5th St. at Ft. Hamilton Pkwy. Brooklyn, NY 11218",
+      "branchid": "77",
+      "path": "https://www.bklynlibrary.org/locations/windsor-terrace",
+      "status": "4"
+    }
+  ]
+}

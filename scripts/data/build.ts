@@ -19,7 +19,15 @@ import { daysBetween, latest, slug, tidyAddress, tidyName, todayInNewYork } from
 import { FIND, NAMES } from './names.ts';
 import { CITY_URL, cityDrafts, loadCity } from './sources/city.ts';
 import { loadHoods } from './sources/hoods.ts';
-import { ANNOUNCED, applyLibrary, loadLibraries, SNAPSHOT, snapshotIsOld } from './sources/libraries.ts';
+import {
+  ANNOUNCED,
+  applyLibrary,
+  BRANCHES,
+  type BrooklynAnswer,
+  loadLibraries,
+  SNAPSHOT,
+  snapshotIsOld,
+} from './sources/libraries.ts';
 import { crossCheck, loadOsm, OSM_URL } from './sources/osm.ts';
 import { applyPark, buildingAt, loadParks, PARKS_URL } from './sources/parks.ts';
 import { loadStations, MTA_URL, stationDrafts } from './sources/transit.ts';
@@ -86,6 +94,8 @@ export interface Built {
   audit: Audit;
   warnings: string[];
   counts: Record<string, number>;
+  /** To keep for a day when the library's site doesn't answer. */
+  brooklyn: BrooklynAnswer;
   today: string;
 }
 
@@ -115,6 +125,11 @@ export async function build(now = new Date()): Promise<Built> {
   const osm = loadOsm();
   if (snapshotIsOld(libraries.brooklynHours, today)) {
     warnings.push(`${SNAPSHOT} is more than two months old. Refresh it with \`node scripts/data/snapshots.ts bpl\`.`);
+  }
+  if (libraries.refused) {
+    warnings.push(
+      `Brooklyn library closings are from ${libraries.checked}: ${libraries.refused} Run \`npm run data -- --refresh\` on your own computer to update them.`,
+    );
   }
 
   const locate = (draft: Draft): Located | null => {
@@ -271,6 +286,7 @@ export async function build(now = new Date()): Promise<Built> {
       buildings: parks.buildings.length,
       stations: subway.rows,
     },
+    brooklyn: libraries.brooklynAnswer,
     today,
   };
 }
@@ -387,6 +403,7 @@ async function main() {
   writeFileSync(`${OUT}/places.csv`, placesCsv(built.file));
   writeFileSync(REGISTRY, built.registry);
   writeFileSync(COUNTS, `${JSON.stringify(built.counts, null, 2)}\n`);
+  writeFileSync(BRANCHES, `${JSON.stringify(built.brooklyn, null, 2)}\n`);
   writeAudit(built);
   console.log(`Wrote ${OUT}/places.json, places.geojson, places.csv and ${REGISTRY}`);
 }

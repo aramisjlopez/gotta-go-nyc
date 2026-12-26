@@ -54,7 +54,8 @@ The first two take a minute and need no code.
 | [OpenStreetMap](https://www.openstreetmap.org/copyright)                                                                          | The map itself, and a second opinion on our pins                                      |
 | People like you                                                                                                                   | New places, closings and corrections                                                  |
 
-A robot reads the public feeds every day and refuses to publish when something looks off. How it all fits together:
+A robot reads the city's, the Parks Department's and the MTA's open data every day and refuses to publish when something
+looks off. The library websites turn robots away, so library closings are updated by a person. How it all fits together:
 [docs/DATA.md](docs/DATA.md).
 
 ## What is still missing
