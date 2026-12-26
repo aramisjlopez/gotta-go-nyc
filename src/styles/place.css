@@ -1,0 +1,444 @@
+/* Below the sign on a place's own page. Pictograms in one column, words in the other, all the way down. */
+
+.details {
+  padding-block-end: calc(var(--safe-bottom) + var(--s8));
+}
+
+/* A strip of smaller signs: what else you can do with this place. */
+.ways {
+  display: flex;
+  padding: var(--s2) calc(var(--safe-right) + var(--s2)) var(--s2) calc(var(--safe-left) + var(--s2));
+  border-block-start: 1px solid var(--line);
+}
+
+.ways > * {
+  display: grid;
+  flex: 1 1 0;
+  align-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 4rem;
+  padding: 0.375rem;
+  border-radius: var(--r2);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.ways > *:active {
+  background: var(--surface-3);
+}
+
+@media (hover: hover) {
+  .ways > *:hover {
+    background: var(--surface-2);
+  }
+}
+
+.facts,
+.part {
+  padding: var(--s5) calc(var(--safe-right) + var(--edge)) var(--s5) calc(var(--safe-left) + var(--edge));
+  border-block-start: 1px solid var(--line);
+}
+
+.part .facts {
+  padding: 0;
+  border: 0;
+}
+
+.part > h2 {
+  margin-block-end: var(--s3);
+  font-size: var(--text-lead);
+}
+
+.part__hint {
+  color: var(--ink-2);
+}
+
+.part > h2 + .part__hint {
+  margin-block-start: -0.375rem;
+}
+
+.facts {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: var(--lead) minmax(0, 1fr);
+  align-items: start;
+}
+
+.fact p {
+  color: var(--ink-2);
+}
+
+.fact > div {
+  align-self: center;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.fact--off {
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------ the week */
+
+.hours {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours th,
+.hours td {
+  padding: 0.3125rem 0;
+  font-weight: 400;
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.hours th {
+  width: 42%;
+  padding-inline-end: var(--s3);
+}
+
+.hours th small {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+
+.hours td span {
+  display: block;
+}
+
+.hours tr[data-today] :is(th, td) {
+  font-weight: 700;
+}
+
+.hours tr[data-shut] td {
+  color: var(--ink-3);
+}
+
+.hours + .fine {
+  margin-block-start: var(--s2);
+}
+
+/* ------------------------------------------------------------------ one-tap reports */
+
+.report {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  gap: var(--s2);
+  margin-block-start: var(--s3);
+}
+
+.report .btn {
+  justify-content: flex-start;
+  min-height: 3.5rem;
+  text-align: start;
+}
+
+.report__said {
+  min-height: 1.4em;
+  margin-block-start: var(--s2);
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------ trains */
+
+.stations {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.stations li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--s4);
+}
+
+.stations strong {
+  font-weight: 650;
+}
+
+.stations__walk {
+  font-variant-numeric: tabular-nums;
+}
+
+.stations__lines {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------ where it comes from */
+
+.part--source {
+  color: var(--ink-2);
+}
+
+.part--source h2 {
+  color: var(--ink);
+}
+
+.sources {
+  display: grid;
+  margin-block-start: var(--s2);
+}
+
+.sources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  min-height: 2.75rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.sources a,
+.part__links a,
+.prose p a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration-color: var(--line-2);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+.sources a {
+  padding-block: 0.5rem;
+}
+
+.sources span {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+
+.part__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  margin-block-start: var(--s2);
+}
+
+.part__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+@media (hover: hover) {
+  .sources a:hover,
+  .part__links a:hover,
+  .prose p a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ------------------------------------------------------------------ pages of words, and the form */
+
+.leaf {
+  padding: var(--s8) calc(var(--safe-right) + var(--edge)) calc(var(--safe-bottom) + var(--s10))
+    calc(var(--safe-left) + var(--edge));
+}
+
+.leaf h1 {
+  font-size: var(--text-head);
+  letter-spacing: -0.02em;
+}
+
+.leaf__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.prose {
+  max-width: 38rem;
+}
+
+.prose__lead {
+  margin-block-start: var(--s2);
+  font-size: var(--text-title);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.prose h2 {
+  margin-block: var(--s8) var(--s2);
+  font-size: var(--text-title);
+  letter-spacing: -0.01em;
+}
+
+.prose p + p {
+  margin-block-start: var(--s3);
+}
+
+.prose .leaf__acts {
+  margin-block-start: var(--s4);
+}
+
+.plain {
+  display: grid;
+  gap: var(--s2);
+}
+
+.leaf--done {
+  display: grid;
+  gap: var(--s5);
+  justify-items: start;
+}
+
+.leaf--done > .icon {
+  color: var(--open);
+}
+
+.form {
+  display: grid;
+  gap: var(--s6);
+}
+
+.form__intro {
+  margin-block-start: var(--s1);
+  color: var(--ink-2);
+}
+
+.where {
+  display: grid;
+  grid-template-columns: var(--lead) minmax(0, 1fr) auto;
+  align-items: center;
+  margin-block-start: var(--s5);
+  padding-block: var(--s4);
+  border-block: 1px solid var(--line);
+}
+
+.where[data-set] > .icon {
+  color: var(--open);
+}
+
+.where__title {
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.where__hint {
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+
+.where .btn {
+  margin-inline-start: var(--s3);
+}
+
+.input {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.input label {
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+
+.input input,
+.input textarea {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 0.875rem;
+  border: 1.5px solid var(--line-2);
+  border-radius: var(--r2);
+  background: var(--surface);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.input :is(input, textarea):focus-visible {
+  outline-offset: -1px;
+}
+
+.input [aria-invalid="true"] {
+  border-color: var(--shut);
+}
+
+.input__hint {
+  order: 2;
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+
+.input .oops {
+  order: 3;
+}
+
+.tick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--tap);
+  font-weight: 600;
+}
+
+.tick input {
+  width: 1.625rem;
+  height: 1.625rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.oops {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--shut);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.form > .oops {
+  margin-block-start: calc(-1 * var(--s4));
+}
+
+.problems {
+  margin-block-start: var(--s4);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r2);
+  background: var(--shut-wash);
+  color: var(--shut);
+}
+
+.problems p {
+  font-weight: 700;
+}
+
+.problems a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  font-weight: 600;
+}
+
+.form__send {
+  min-height: 3.5rem;
+  font-size: var(--text-lead);
+}
+
+.form__other {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--s2);
+  min-height: var(--tap);
+  font-weight: 600;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 0.2em;
+}

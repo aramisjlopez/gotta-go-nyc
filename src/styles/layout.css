@@ -1,0 +1,573 @@
+/*
+ * Three arrangements of the same parts:
+ *   sheet  phones: the map fills the screen, the answer sits on a sheet over its lower half
+ *   panel  wide screens: a column on the left, the map on the right
+ *   page   phones without a map: an ordinary page (`data-layout="page"` on <html>)
+ *
+ * The wide rule is written again in src/app/sheet.ts. Change them together.
+ */
+
+:root {
+  /* Measured by the app as soon as it runs. These are close enough to draw the first frame. */
+  --bar: 7.75rem;
+  --peek: 20rem;
+  --half: 10rem;
+}
+
+.map,
+.poster {
+  position: fixed;
+  z-index: var(--z-map);
+  inset: 0;
+}
+
+.map {
+  background: var(--bg);
+}
+
+/* ------------------------------------------------------------------ the bar */
+
+.bar {
+  position: fixed;
+  z-index: var(--z-bar);
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: grid;
+  grid-template-areas:
+    "field menu"
+    "chips chips"
+    "notes notes";
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--s2);
+  padding: calc(var(--safe-top) + var(--s2)) calc(var(--safe-right) + var(--s3)) 0 calc(var(--safe-left) + var(--s3));
+  pointer-events: none;
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+/* Behind the bar once the sheet is all the way up, so the list doesn't run into the map. */
+.bar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+  content: "";
+  opacity: 0;
+  transition: opacity var(--t1);
+}
+
+html[data-full] .bar::before,
+html[data-layout="page"] .bar::before,
+.bar[data-searching]::before {
+  opacity: 1;
+}
+
+.brand {
+  display: none;
+  grid-area: brand;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--tap);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.plate {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9px;
+  background: var(--sign);
+  color: var(--go);
+}
+
+.plate svg {
+  width: auto;
+  height: 1.5rem;
+}
+
+.field {
+  display: flex;
+  grid-area: field;
+  align-items: center;
+  min-height: 3.25rem;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.field:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.field__lead {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+}
+
+.field__input {
+  flex: 1;
+  min-width: 0;
+  height: 3.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.0625rem;
+  text-overflow: ellipsis;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field__input:focus-visible {
+  outline: none;
+}
+
+.field__input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
+.field__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.menu-button {
+  display: grid;
+  grid-area: menu;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.menu-button:active {
+  background: var(--surface-3);
+}
+
+.chips {
+  display: flex;
+  grid-area: chips;
+  gap: var(--s2);
+  margin-inline: calc(-1 * var(--s3));
+  padding-inline: var(--s3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-padding-inline: var(--s3);
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chips {
+  margin-block-start: 0.125rem;
+}
+
+/* Over the map they need an edge of their own. */
+.chips .chip::before {
+  box-shadow: var(--shadow-1);
+}
+
+.chip__count {
+  display: grid;
+  place-items: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding-inline: 0.3rem;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.notices {
+  grid-area: notes;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--tap);
+  margin-block: 0.25rem var(--s2);
+  padding-inline-start: var(--s3);
+  border-radius: var(--r2);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  font-size: var(--text-small);
+  line-height: 1.25;
+}
+
+.notice > span {
+  flex: 1;
+  padding-block: var(--s2);
+}
+
+.notice .quiet {
+  font-size: inherit;
+}
+
+/* ------------------------------------------------------------------ the sheet */
+
+.stage {
+  position: fixed;
+  z-index: var(--z-sheet);
+  inset: var(--bar) 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: none;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.stage::-webkit-scrollbar {
+  display: none;
+}
+
+.stage:focus-visible {
+  outline: none;
+}
+
+/* The empty stretch above the sheet. Touches go through it to the map. */
+.stage__gap {
+  position: relative;
+  height: calc(100% - var(--peek));
+  scroll-snap-align: start;
+}
+
+.stage__half {
+  position: absolute;
+  inset-block-start: var(--half);
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+}
+
+.sheet {
+  position: relative;
+  min-height: 100%;
+  border-start-start-radius: var(--r4);
+  border-start-end-radius: var(--r4);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  pointer-events: auto;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+html[data-full] .sheet,
+html[data-full] .sign {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.handle {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: -1.375rem;
+  inset-inline: 0;
+  width: 7rem;
+  height: 3rem;
+  margin-inline: auto;
+}
+
+.handle::before {
+  position: absolute;
+  inset-block-start: 1.875rem;
+  inset-inline: 0;
+  width: 2.5rem;
+  height: 0.25rem;
+  margin-inline: auto;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 42%);
+  content: "";
+  transition: background var(--t1);
+}
+
+.handle:active::before {
+  background: var(--on-sign);
+}
+
+.stage:is([data-view="about"], [data-view="add"]) .handle::before {
+  background: var(--line-2);
+}
+
+.controls {
+  position: absolute;
+  inset-block-end: calc(100% + var(--s3));
+  inset-inline-end: calc(var(--safe-right) + var(--s3));
+  display: grid;
+  gap: var(--s2);
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.control:active {
+  background: var(--surface-3);
+}
+
+.control .arrow {
+  width: 1.25rem;
+}
+
+.controls__zoom {
+  display: grid;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.controls__zoom .control {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.controls__zoom .control + .control {
+  border-block-start: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------------ a phone without a map */
+
+html[data-layout="page"] .bar {
+  grid-template-areas:
+    "brand menu"
+    "field field"
+    "chips chips"
+    "notes notes";
+  padding-block-end: 0.375rem;
+}
+
+html[data-layout="page"] .brand {
+  display: flex;
+}
+
+html[data-layout="page"] .field {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+}
+
+html[data-layout="page"] .menu-button {
+  width: var(--tap);
+  height: var(--tap);
+  margin-inline-end: -0.75rem;
+  background: none;
+  box-shadow: none;
+}
+
+html[data-layout="page"] .chips {
+  margin-block-start: 0.25rem;
+}
+
+html[data-layout="page"] .chip:not([aria-pressed="true"])::before {
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+}
+
+html[data-layout="page"] .notice {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+html[data-layout="page"] .stage {
+  pointer-events: auto;
+  scroll-snap-type: none;
+}
+
+html[data-layout="page"] .stage__gap {
+  display: none;
+}
+
+html[data-layout="page"] .sheet,
+html[data-layout="page"] .sign {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-layout="page"] .only-sheet {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ a wide screen */
+
+@media (min-width: 52rem), (min-width: 36rem) and (max-height: 30rem) {
+  :root {
+    --bar: 13.5rem;
+  }
+
+  .bar {
+    grid-template-areas:
+      "brand menu"
+      "field field"
+      "chips chips"
+      "notes notes";
+    inset-inline-end: auto;
+    width: calc(var(--panel) + var(--safe-left));
+    padding-block: calc(var(--safe-top) + var(--s3)) var(--s2);
+    padding-inline: calc(var(--safe-left) + var(--edge)) var(--edge);
+  }
+
+  .bar::before {
+    border-block-end: 0;
+    opacity: 1;
+  }
+
+  .brand {
+    display: flex;
+  }
+
+  .field {
+    margin-block-start: var(--s2);
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+  }
+
+  .menu-button {
+    width: var(--tap);
+    height: var(--tap);
+    margin-inline-end: -0.75rem;
+    background: none;
+    box-shadow: none;
+  }
+
+  .chips {
+    flex-wrap: wrap;
+    gap: 0 var(--s2);
+    margin: var(--s1) 0 0;
+    padding: 0;
+  }
+
+  .chips .chip::before {
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+  }
+
+  /* Two rows instead of three. */
+  .chips .chip:not(.chip--all) .icon {
+    display: none;
+  }
+
+  .chips .chip[aria-pressed="true"]::before {
+    box-shadow: none;
+  }
+
+  .notice {
+    background: var(--surface-2);
+    box-shadow: none;
+  }
+
+  .stage {
+    inset-inline-end: auto;
+    width: calc(var(--panel) + var(--safe-left));
+    background: var(--surface);
+    pointer-events: auto;
+    scroll-snap-type: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+  }
+
+  .stage::-webkit-scrollbar {
+    display: revert;
+  }
+
+  .stage__gap,
+  .handle,
+  .only-sheet {
+    display: none;
+  }
+
+  .sheet {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .map,
+  .poster {
+    inset-inline-start: calc(var(--panel) + var(--safe-left));
+  }
+
+  .map {
+    box-shadow: -1px 0 0 var(--line);
+  }
+
+  .controls {
+    position: fixed;
+    inset-block-end: calc(var(--safe-bottom) + var(--s6));
+    inset-inline-end: calc(var(--safe-right) + var(--s4));
+  }
+
+  .menu-button:hover,
+  .control:hover {
+    background: var(--surface-2);
+  }
+}
+
+/* A phone on its side: the head of the panel scrolls away with the rest would be too clever, so it gets smaller. */
+@media (min-width: 36rem) and (max-height: 30rem) {
+  :root {
+    --panel: 23rem;
+  }
+
+  .bar {
+    grid-template-areas:
+      "field menu"
+      "chips chips"
+      "notes notes";
+    padding-block-start: calc(var(--safe-top) + var(--s2));
+  }
+
+  .bar .brand {
+    display: none;
+  }
+
+  .field {
+    margin-block-start: 0;
+  }
+
+  .chips {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Letters doubled in size on a narrow phone: let the page be a page. */
+@media (max-width: 20rem) {
+  :root {
+    --edge: 0.75rem;
+  }
+}
+
+/* The giant sign that takes the map's place on a wide screen. */
+.poster {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--sign);
+  color: var(--go);
+}
+
+.poster .arrow {
+  width: min(52vw, 72vh);
+  height: auto;
+  transition-duration: 600ms;
+}

@@ -1,0 +1,413 @@
+/*
+ * The sign. An airport hangs one black plate over your head with an arrow and one line of words, and it works on
+ * people who are tired, lost and late. This is that plate. It fills the head of the sheet edge to edge.
+ */
+
+.sign {
+  --focus: #ffffff;
+
+  display: grid;
+  gap: var(--s4);
+  padding: 1.625rem calc(var(--safe-right) + var(--edge)) var(--s4) calc(var(--safe-left) + var(--edge));
+  border-start-start-radius: var(--r4);
+  border-start-end-radius: var(--r4);
+  background: var(--sign);
+  color: var(--on-sign);
+}
+
+.sign .status[data-tone="open"] {
+  color: var(--sign-open);
+}
+
+.sign .status[data-tone="soon"] {
+  color: var(--sign-soon);
+}
+
+.sign .status[data-tone="shut"] {
+  color: var(--sign-shut);
+}
+
+.sign .status[data-tone="unsure"] {
+  color: var(--sign-unsure);
+}
+
+.sign__line {
+  color: var(--on-sign-2);
+  font-size: var(--text-lead);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* ------------------------------------------------------------------ before anything is known */
+
+.sign--arrival {
+  gap: 0;
+  padding-block: 1.75rem calc(var(--safe-bottom) + 0.375rem);
+}
+
+.sign__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.sign__brand svg {
+  width: auto;
+  height: 2.75rem;
+  color: var(--go);
+}
+
+.sign__brand + .sign__line {
+  margin-block-start: 0.625rem;
+}
+
+.go--big {
+  min-height: 4rem;
+  margin-block-start: var(--s5);
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.go--big .arrow {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.sign__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--s4);
+  min-height: 3.25rem;
+  margin-block-start: 0.25rem;
+}
+
+.sign__count {
+  color: var(--on-sign-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ the answer */
+
+.sign__top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.125rem;
+}
+
+.sign__arrow {
+  display: block;
+  color: var(--go);
+}
+
+.sign__arrow .arrow {
+  width: clamp(4.75rem, 25vw, 6.25rem);
+  height: auto;
+}
+
+.sign__top--words {
+  align-items: start;
+  column-gap: 0.875rem;
+}
+
+.sign__glyph {
+  color: var(--on-sign);
+}
+
+.sign__title {
+  font-size: var(--text-title);
+  letter-spacing: -0.01em;
+}
+
+.sign__title + .sign__line {
+  margin-block-start: 0.25rem;
+}
+
+.sign__walk {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  line-height: 0.86;
+}
+
+.sign__num {
+  font-size: var(--text-sign);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.sign__unit {
+  font-size: var(--text-head);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sign__away {
+  margin-block-start: 0.5rem;
+  color: var(--on-sign-2);
+  font-size: var(--text-lead);
+  line-height: 1.25;
+}
+
+.sign__side {
+  display: grid;
+  align-self: stretch;
+  align-content: start;
+  justify-items: center;
+  margin-inline-end: -0.5rem;
+}
+
+.aside {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.125rem;
+  min-width: 3.5rem;
+  min-height: 3.25rem;
+  padding: 0.25rem;
+  border-radius: var(--r2);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.aside:active {
+  background: rgb(255 255 255 / 14%);
+}
+
+.sign__what {
+  display: grid;
+  gap: 0.3125rem;
+  padding-block-start: 0.875rem;
+  border-block-start: 1.5px solid var(--sign-line);
+}
+
+.sign__name {
+  font-size: 1.5rem;
+  letter-spacing: -0.015em;
+  line-height: 1.18;
+  overflow-wrap: break-word;
+}
+
+.sign__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin: -0.5rem;
+  padding: 0.5rem;
+  border-radius: var(--r1);
+  text-decoration: none;
+}
+
+.sign__link .icon {
+  color: var(--on-sign-2);
+}
+
+@media (hover: hover) {
+  .sign__link:hover span {
+    text-decoration: underline;
+    text-decoration-color: var(--sign-edge);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+}
+
+.sign .status {
+  font-size: var(--text-lead);
+  line-height: 1.25;
+}
+
+.sign--place {
+  gap: 0.375rem;
+  padding-block-end: var(--s5);
+}
+
+.sign__kind {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--on-sign-2);
+}
+
+.sign--place .sign__name {
+  font-size: var(--text-head);
+  letter-spacing: -0.02em;
+}
+
+/* When the answer changes, the arrow turns and the words change place. The numbers settle in, once. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.sign__say {
+  animation: settle var(--t3) var(--ease-out);
+}
+
+/* The other two ways to say where you are, and whatever else a sign offers. */
+.sign__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding-block-end: 0.25rem;
+}
+
+.sign__ways .btn {
+  flex: 1 1 auto;
+  min-height: 3.25rem;
+}
+
+/* ------------------------------------------------------------------ under the sign */
+
+.under {
+  display: grid;
+  gap: 0.875rem;
+  padding: 0.875rem calc(var(--safe-right) + var(--edge)) var(--s4) calc(var(--safe-left) + var(--edge));
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: var(--lead) minmax(0, 1fr);
+  align-items: start;
+}
+
+.entry p {
+  align-self: center;
+  line-height: 1.3;
+}
+
+.entry strong {
+  display: block;
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+
+.entry__note {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  gap: var(--s2);
+}
+
+.btn--next {
+  flex-direction: column;
+  gap: 0;
+  min-height: 3.5rem;
+  padding-block: 0.25rem;
+  font-size: var(--text-lead);
+}
+
+.btn--next small {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.warn {
+  display: grid;
+  grid-template-columns: var(--lead) minmax(0, 1fr);
+  align-items: center;
+  margin-inline: calc(-1 * var(--s2));
+  padding: 0.625rem var(--s2);
+  border-radius: var(--r1);
+  background: var(--soon-wash);
+  color: var(--soon);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.warn[data-kind="closed"] {
+  background: var(--shut-wash);
+  color: var(--shut);
+}
+
+.note {
+  display: grid;
+  grid-template-columns: var(--lead) minmax(0, 1fr);
+  color: var(--ink-2);
+}
+
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.ask legend {
+  float: inline-start;
+  flex: 1 0 100%;
+  width: 100%;
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+
+.ask .btn {
+  flex: 1;
+}
+
+/* The name is already at the top of the page, so the promise takes its place. */
+html[data-layout="page"] .sign__brand {
+  display: none;
+}
+
+html[data-layout="page"] .sign--arrival .sign__line {
+  margin: 0;
+  color: var(--on-sign);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+@media (min-width: 52rem), (min-width: 36rem) and (max-height: 30rem) {
+  .sign {
+    padding-block-start: var(--s5);
+    border-radius: 0;
+  }
+
+  .sign--arrival {
+    padding-block: var(--s6) 0.25rem;
+  }
+
+  .sign__brand {
+    display: none;
+  }
+
+  .sign--arrival .sign__line {
+    margin: 0;
+    color: var(--on-sign);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .sign__arrow .arrow {
+    width: 6rem;
+  }
+}
+
+@media (min-width: 52rem) {
+  :root {
+    --text-sign: 5.25rem;
+  }
+}
