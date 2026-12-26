@@ -110,6 +110,15 @@ describe('shotFor', () => {
       { lat: 40.9019, lon: -73.8501 },
     ],
   };
+  it('leaves some city around two places, and goes closer only when their pins would touch', () => {
+    const at = (meters: number) => shotFor([bryant, { ...bryant, lat: bryant.lat + meters / 111_200 }], phone, tiltAt);
+    expect(at(200)?.zoom).toBe(ZOOM.fit);
+    expect(at(40)?.zoom).toBeGreaterThan(ZOOM.fit + 0.5);
+    expect(at(5)?.zoom).toBe(ZOOM.near);
+    expect(at(0)?.zoom).toBe(ZOOM.fit);
+    expect(shotFor([bryant], phone, tiltAt)?.zoom).toBe(ZOOM.fit);
+  });
+
   for (const [name, points] of Object.entries(pairs)) {
     for (const [screen, frame] of Object.entries({ phone, desktop })) {
       for (const [kind, tilt] of Object.entries({ leaning: tiltAt, flat: () => 0 })) {

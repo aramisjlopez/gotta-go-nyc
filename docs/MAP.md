@@ -137,6 +137,9 @@ The shore and the parks of the simple map come from `public/data/land.json`.
 
 ## Good to know
 
+- The soft shade at the foot of the walls uses a MapLibre setting that is still marked experimental
+  (`fill-extrusion-ambient-occlusion-wall-*` in `style.ts`). If an update drops it, the style test says so, and the two
+  lines can go.
 - Tilt follows the zoom: flat from far away, 50 degrees up close. Once a person tilts the map, theirs is kept.
 - The middle of the map stays inside the city. The edges may go past it, so the shore is never stuck to the side of the
   screen.

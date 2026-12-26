@@ -122,18 +122,38 @@ export function groupPins(pins: MapPin[], zoom: number): Group[] {
   return groups;
 }
 
-/** Break a name into lines no wider than `room`. */
+/** Break a name into as few lines as fit in `room`, and make those about the same length. */
 export function wrap(text: string, room: number, measure: (text: string) => number): string[] {
-  const lines: string[] = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    const longer = line ? `${line} ${word}` : word;
-    if (line && measure(longer) > room) {
-      lines.push(line);
-      line = word;
-    } else line = longer;
+  const words = text.split(' ').map((word) => ({ word, wide: measure(word) }));
+  const space = measure(' ');
+  const fill = (most: number) => {
+    const lines: string[] = [];
+    let line = '';
+    let long = 0;
+    for (const { word, wide } of words) {
+      if (line && long + space + wide > most) {
+        lines.push(line);
+        line = word;
+        long = wide;
+      } else {
+        line = line ? `${line} ${word}` : word;
+        long += (long ? space : 0) + wide;
+      }
+    }
+    return line ? [...lines, line] : lines;
+  };
+  let best = fill(room);
+  if (best.length < 2) return best;
+  for (let [low, high] = [room / 3, room]; high - low > 2; ) {
+    const middle = (low + high) / 2;
+    const tighter = fill(middle);
+    if (tighter.length > best.length) low = middle;
+    else {
+      best = tighter;
+      high = middle;
+    }
   }
-  return line ? [...lines, line] : lines;
+  return best;
 }
 
 const FONT = '"Atkinson Hyperlegible Next Variable", system-ui, sans-serif';
@@ -202,7 +222,7 @@ export function createLite(
   canvas.className = 'map-lite';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'region');
-  canvas.setAttribute('aria-label', LABEL);
+  canvas.setAttribute('aria-label', options.label ?? LABEL);
   container.appendChild(canvas);
   const ctx = canvas.getContext('2d', { alpha: false }) as CanvasRenderingContext2D;
 
@@ -291,6 +311,23 @@ export function createLite(
     });
   }
 
+  /** The big pin with its name, and the room they take together, so that no other name ends up under them. */
+  function signFor(pick: MapPin, { x, y }: { x: number; y: number }) {
+    ctx.font = `700 16px ${FONT}`;
+    const measure = (text: string) => ctx.measureText(text).width;
+    const lines = wrap(pick.label, 148, measure).slice(0, 3);
+    const wide = Math.max(0, ...lines.map(measure));
+    const right = x + 36 + wide < width - padding.right || x < width / 2;
+    const tall = Math.max(30, lines.length * 9);
+    const box = {
+      left: x - (right ? 26 : 36 + wide),
+      right: x + (right ? 36 + wide : 26),
+      top: y - 38 - tall,
+      bottom: y,
+    };
+    return { x, y, lines, right, box };
+  }
+
   function draw(now: number) {
     frame = 0;
     if (!shown) return;
@@ -332,6 +369,9 @@ export function createLite(
       const down = group.pins.length > 1 ? half : 2;
       return { left: x - half, right: x + half, top: y - (group.pins.length > 1 ? half : 36), bottom: y + down };
     });
+    const pick = chosen();
+    const sign = pick && signFor(pick, toScreen(pick, view, at));
+    if (sign) placed.push(sign.box);
     for (const label of labels) {
       // Here a river's name lies flat, so it waits until the river is wide enough.
       const from = label.kind === 'river' ? 13 : label.from;
@@ -341,7 +381,6 @@ export function createLite(
       name(label, spot.x, spot.y, placed);
     }
 
-    const pick = chosen();
     if (user?.accuracy && user.accuracy > 12) {
       const spot = toScreen(user, view, at);
       ctx.beginPath();
@@ -402,17 +441,13 @@ export function createLite(
       stamp('you', () => youSprite(colors, finest), spot.x, spot.y);
     }
 
-    if (pick) {
-      const spot = toScreen(pick, view, at);
+    if (pick && sign) {
       const look = pick.state === 'closed' ? 'closed' : 'open';
-      stamp(`chosen-${look}`, () => pinSprite(look, true, colors, finest), spot.x, spot.y);
-      ctx.font = `700 16px ${FONT}`;
-      const lines = wrap(pick.label, 148, (text) => ctx.measureText(text).width).slice(0, 3);
-      const right = spot.x + 34 + 148 < width - padding.right || spot.x < width / 2;
-      ctx.textAlign = right ? 'left' : 'right';
-      lines.forEach((line, i) => {
-        const y = spot.y - 38 + (i - (lines.length - 1) / 2) * 18;
-        write(line, spot.x + (right ? 32 : -32), y, 16, 700, theme === 'dark' ? colors.paper : colors.ink, 5);
+      stamp(`chosen-${look}`, () => pinSprite(look, true, colors, finest), sign.x, sign.y);
+      ctx.textAlign = sign.right ? 'left' : 'right';
+      sign.lines.forEach((line, i) => {
+        const y = sign.y - 38 + (i - (sign.lines.length - 1) / 2) * 18;
+        write(line, sign.x + (sign.right ? 32 : -32), y, 16, 700, theme === 'dark' ? colors.paper : colors.ink, 5);
       });
     }
     if (moving) redraw();

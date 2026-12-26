@@ -23,8 +23,10 @@ export const ZOOM = {
   start: 12.9,
   /** How close `focus` goes when nobody says. */
   focus: 16,
-  /** `fit` never goes closer than this, even for two places on one corner. */
-  fit: 17,
+  /** `fit` stops here, so that the streets and the other places around stay in view. */
+  fit: 16.2,
+  /** Only for places so close together that their pins would cover each other. */
+  near: 17.5,
 };
 
 export const START = { lat: 40.7527, lon: -73.9822 };

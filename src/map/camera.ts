@@ -76,8 +76,12 @@ export function unlean(x: number, y: number, height: number, tilt: number): { x:
   return { x: (x * depth) / away, y: ground };
 }
 
+/** Pixels between two pins before they stop getting in each other's way. */
+const APART = 120;
+
 /**
- * The closest view that still shows every point inside the uncovered part of the screen, tilt included.
+ * The closest view that still shows every point inside the uncovered part of the screen, tilt included, and no closer
+ * than it takes to tell them apart.
  * A pin stands up from its point and has a name beside it, so the top and the sides get more room than the bottom.
  */
 export function shotFor(points: LatLon[], frame: Frame, tilt: (zoom: number) => number, bearing = 0): Shot | null {
@@ -130,8 +134,10 @@ export function shotFor(points: LatLon[], frame: Frame, tilt: (zoom: number) => 
     return { lat: latOf(cy), lon: lonOf(cx), zoom, fits };
   };
 
+  const spread = Math.max(...world.map((p) => Math.hypot(p.x - (world[0]?.x ?? 0), p.y - (world[0]?.y ?? 0))));
+  const apart = spread * pixelsPerWorld(ZOOM.fit);
   let low: number = ZOOM.min;
-  let high: number = ZOOM.fit;
+  let high: number = apart > 0.5 ? clamp(ZOOM.fit + Math.log2(APART / apart), ZOOM.fit, ZOOM.near) : ZOOM.fit;
   let best = settle(high);
   if (!best.fits) {
     best = settle(low);
