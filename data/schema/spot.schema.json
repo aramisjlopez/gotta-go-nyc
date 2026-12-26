@@ -1,0 +1,199 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/aramisjlopez/gotta-go-nyc/main/data/schema/spot.schema.json",
+  "title": "A bathroom to add",
+  "description": "One file per place in data/spots/. The file name is the id, like data/spots/brookfield-place.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "kind",
+    "lat",
+    "lon",
+    "access",
+    "source"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "The name people use, like \"Brookfield Place\". Not all capitals."
+    },
+    "kind": {
+      "enum": [
+        "park",
+        "library",
+        "plaza",
+        "transit",
+        "civic",
+        "store",
+        "kiosk"
+      ],
+      "description": "park: parks, playgrounds, beaches. library. plaza: indoor public space in a private building. transit: stations and ferry terminals. civic: museums, courts, visitor centers. store: department stores, malls, food halls. kiosk: a stand-alone unit on the street."
+    },
+    "lat": {
+      "type": "number",
+      "minimum": 40.47,
+      "maximum": 40.93,
+      "description": "Latitude of the door, five decimals, like 40.71325."
+    },
+    "lon": {
+      "type": "number",
+      "minimum": -74.27,
+      "maximum": -73.68,
+      "description": "Longitude of the door, five decimals, like -74.01537."
+    },
+    "address": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Street address or cross streets."
+    },
+    "find": {
+      "type": "string",
+      "maxLength": 180,
+      "description": "Where to look once inside, like \"Second floor, by the food court.\""
+    },
+    "access": {
+      "enum": [
+        "walk-in",
+        "ask",
+        "phone",
+        "bag-check",
+        "fare"
+      ],
+      "description": "walk-in: just go in. ask: ask staff for a key, a code or to be let in. phone: a phone unlocks the door. bag-check: security looks in your bag. fare: inside subway turnstiles."
+    },
+    "accessNote": {
+      "type": "string",
+      "maxLength": 180,
+      "description": "What to say or do to get in, in one short sentence."
+    },
+    "status": {
+      "enum": [
+        "open",
+        "closed",
+        "winter",
+        "gone"
+      ],
+      "description": "open: in service. closed: shut for now. winter: shut when it gets cold. gone: shut for good."
+    },
+    "statusNote": {
+      "type": "string",
+      "maxLength": 180,
+      "description": "Why it is closed and until when, if known."
+    },
+    "hours": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Opening hours in plain words, like \"Mon-Fri 8 AM-10 PM; Sat-Sun 9 AM-10 PM\", \"Daily 7 AM-dusk\" or \"24/7\". null if nobody publishes them."
+    },
+    "dates": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^20\\d\\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"
+      },
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Days with other hours, like {\"2026-12-25\": \"closed\", \"2026-12-31\": \"9 AM-3 PM\"}."
+    },
+    "stepFree": {
+      "enum": [
+        "yes",
+        "partly",
+        "no",
+        null
+      ],
+      "description": "Can someone in a wheelchair get in and use it?"
+    },
+    "changing": {
+      "enum": [
+        "yes",
+        "womens",
+        "mens",
+        "all-gender",
+        "no",
+        null
+      ],
+      "description": "Baby changing table. womens, mens and all-gender mean only in that room."
+    },
+    "gender": {
+      "enum": [
+        "all-gender",
+        "men-women",
+        "both",
+        null
+      ],
+      "description": "Which rooms there are."
+    },
+    "period": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Are there free period products?"
+    },
+    "operator": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Who runs it."
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "The place's own web page."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "checked"
+      ],
+      "description": "How you know.",
+      "properties": {
+        "type": {
+          "enum": [
+            "website",
+            "visit",
+            "other"
+          ],
+          "description": "website: the place's own page says so (add the url). visit: you went and looked. other: anything else, explained in says."
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://",
+          "description": "The page that says so."
+        },
+        "checked": {
+          "type": "string",
+          "pattern": "^20\\d\\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+          "description": "The day you looked, YYYY-MM-DD."
+        },
+        "says": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "What the page or the sign says, in a few words."
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "website"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "url"
+        ]
+      }
+    }
+  }
+}

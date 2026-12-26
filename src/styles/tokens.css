@@ -30,6 +30,14 @@
   --go-press: #f0b800;
   --on-go: #121316;
 
+  /* Lines and status on the sign. It is near-black in both themes, so these are too. */
+  --sign-line: rgb(255 255 255 / 16%);
+  --sign-edge: rgb(255 255 255 / 36%);
+  --sign-open: #63dd97;
+  --sign-soon: #ffb26b;
+  --sign-shut: #ff9f96;
+  --sign-unsure: #c6ccd4;
+
   /* Status. Always with an icon or words, never color alone. */
   --open: #0a7a3b;
   --open-wash: #e2f5e9;
@@ -90,8 +98,8 @@
 
 :root {
   --font:
-    "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI",
-    sans-serif;
+    "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Atkinson Stand-in", system-ui, -apple-system,
+    "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
 
   /* Type. 16px is the floor for anything you read, 13px for labels. */
   --text-label: 0.8125rem;
@@ -100,7 +108,8 @@
   --text-lead: 1.125rem;
   --text-title: 1.375rem;
   --text-head: 1.75rem;
-  --text-sign: 3.25rem;
+  /* The minutes on the sign: as big as the phone allows */
+  --text-sign: clamp(4rem, 21vw, 5.5rem);
 
   /* Space, in steps of 4 */
   --s1: 0.25rem;
@@ -121,6 +130,11 @@
 
   /* The smallest thing a thumb has to hit */
   --tap: 48px;
+  /* The edge of the page, and the column that holds a row's pictogram */
+  --edge: 1rem;
+  --lead: 2.5rem;
+  /* The panel beside the map */
+  --panel: 25rem;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);

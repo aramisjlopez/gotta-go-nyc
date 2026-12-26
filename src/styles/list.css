@@ -1,0 +1,257 @@
+.list {
+  padding-block-end: calc(var(--safe-bottom) + var(--s6));
+}
+
+.list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--s4);
+  min-height: 3rem;
+  padding-inline: calc(var(--safe-left) + var(--edge)) calc(var(--safe-right) + var(--edge));
+  border-block-start: 1px solid var(--line);
+}
+
+.list__head h2 {
+  font-size: var(--text-lead);
+}
+
+.list__head p {
+  color: var(--ink-2);
+}
+
+/* The sign is its own edge. */
+.sign + .list .list__head,
+.peek:not([data-more]) + .list .list__head {
+  border-block-start: 0;
+}
+
+.list__group {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.625rem calc(var(--safe-right) + var(--edge)) 0.625rem calc(var(--safe-left) + var(--edge));
+  background: var(--surface-2);
+}
+
+.list__group small {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+/*
+ * One row: which way, what, how long. The lead column lines up with the pictograms on the rest of the page, and the
+ * minutes line up with each other, so both edges can be read straight down.
+ */
+.row {
+  contain-intrinsic-size: auto 5.25rem;
+  content-visibility: auto;
+}
+
+.row__link {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--lead) minmax(0, 1fr) auto;
+  column-gap: 0;
+  align-content: center;
+  min-height: 4.5rem;
+  padding: 0.75rem calc(var(--safe-right) + var(--edge)) 0.75rem calc(var(--safe-left) + var(--edge));
+  text-decoration: none;
+}
+
+.row__link::after {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: calc(var(--safe-left) + var(--edge) + var(--lead)) 0;
+  border-block-end: 1px solid var(--line);
+  content: "";
+}
+
+.row:last-child .row__link::after {
+  content: none;
+}
+
+.row__link:active {
+  background: var(--surface-2);
+}
+
+.row__link:focus-visible {
+  outline-offset: -3px;
+}
+
+.row__lead {
+  grid-row: 1 / span 3;
+  align-self: start;
+  padding-block-start: 0.0625rem;
+  color: var(--ink);
+}
+
+.row__lead .arrow {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.row__name {
+  grid-column: 2;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.row__walk {
+  grid-column: 3;
+  padding-inline-start: var(--s3);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.row__status {
+  grid-column: 2 / -1;
+  margin-block-start: 0.1875rem;
+  gap: 0.3125rem;
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
+.row__area,
+.row__facts {
+  grid-column: 2 / -1;
+  margin-block-start: 0.125rem;
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
+/* You can't use it now: still here, but it steps back. */
+.row[data-tone="shut"] :is(.row__name, .row__lead, .row__walk) {
+  color: var(--ink-3);
+}
+
+@media (hover: hover) {
+  .row__link:hover {
+    background: var(--surface-2);
+  }
+}
+
+.row--bone {
+  min-height: 4.5rem;
+  padding: 1rem calc(var(--edge) + var(--lead));
+}
+
+.list__more {
+  display: grid;
+  padding: var(--s4) var(--edge);
+}
+
+.list__empty {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s6) var(--edge);
+}
+
+.list__empty-title {
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+
+.list__empty p + .btn {
+  margin-block-start: var(--s2);
+}
+
+.list__foot {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+  margin-block-start: var(--s4);
+  padding: var(--s6) calc(var(--safe-right) + var(--edge)) 0 calc(var(--safe-left) + var(--edge));
+  border-block-start: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------------ search results */
+
+.hits {
+  position: fixed;
+  z-index: var(--z-dialog);
+  inset: var(--bar) 0 0;
+  padding: var(--s2) 0 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+}
+
+.hit {
+  display: grid;
+  grid-template-columns: var(--lead) minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.5rem calc(var(--safe-right) + var(--edge)) 0.5rem calc(var(--safe-left) + var(--edge));
+}
+
+.hit .icon:has(~ .hit__detail) {
+  grid-row: span 2;
+}
+
+.hit .icon {
+  color: var(--ink-2);
+}
+
+.hit__label {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.hit__detail {
+  grid-column: 2;
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
+.hit[aria-selected="true"],
+.hit:active {
+  background: var(--surface-3);
+}
+
+@media (hover: hover) {
+  .hit:hover {
+    background: var(--surface-2);
+  }
+
+  .hit[aria-selected="true"]:hover {
+    background: var(--surface-3);
+  }
+}
+
+.hits__none {
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s4) var(--edge);
+}
+
+.hits__none p + p,
+.hits__fine {
+  color: var(--ink-2);
+}
+
+.hits__fine,
+.hits__forget {
+  margin-inline: calc(var(--edge) + var(--lead)) var(--edge);
+}
+
+@media (min-width: 52rem), (min-width: 36rem) and (max-height: 30rem) {
+  .hits {
+    inset-inline-end: auto;
+    width: calc(var(--panel) + var(--safe-left));
+    padding-block-end: var(--s6);
+    border-inline-end: 1px solid var(--line);
+  }
+}
