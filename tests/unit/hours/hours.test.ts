@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
 import { hoursFrom } from '../../../scripts/data/lib/community.ts';
 import { parseHours } from '../../../scripts/data/lib/hours-text.ts';
 import { hoursTable, newYork, openNow, staysLater } from '../../../src/lib/hours.ts';
-import type { Hours, Status } from '../../../src/lib/types.ts';
+import type { Hours, PlacesFile, Status } from '../../../src/lib/types.ts';
 
 /** Real texts from the city's list, read by the real parser. */
 const read = (text: string): Hours => {
@@ -248,5 +249,32 @@ describe('the week table', () => {
   it('marks closing times that are only the earliest ones', () => {
     expect(hoursTable(PARK, at('2027-07-04T12:00:00-04:00'))[0]?.orLater).toBe(true);
     expect(hoursTable(PARK, at('2026-12-26T12:00:00-05:00'))[0]?.orLater).toBe(false);
+  });
+});
+
+describe('asking about the whole list, as the app does on every step', () => {
+  const { places } = JSON.parse(readFileSync('public/data/places.json', 'utf8')) as PlacesFile;
+  const pass = (when: Date) => {
+    for (const place of places) openNow(place, when);
+  };
+
+  it('asks the slow part, the time zone, once a minute and not once a place', () => {
+    pass(at('2026-12-26T13:00:00-05:00'));
+    const slow = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts');
+    pass(at('2026-12-26T13:00:30-05:00'));
+    expect(slow).toHaveBeenCalledTimes(0);
+    pass(at('2026-12-26T13:01:00-05:00'));
+    expect(slow).toHaveBeenCalledTimes(1);
+    slow.mockRestore();
+  });
+
+  it('takes less than 5 ms', () => {
+    // The best of twenty, so that a busy machine does not fail the test. About 1 ms on a 2024 laptop.
+    const times = Array.from({ length: 20 }, (_, i) => {
+      const start = performance.now();
+      pass(new Date(time('2026-12-26T18:00:00-05:00') + i * 60_000));
+      return performance.now() - start;
+    });
+    expect(Math.min(...times)).toBeLessThan(5);
   });
 });
