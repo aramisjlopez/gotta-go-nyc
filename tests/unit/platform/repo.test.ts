@@ -3,7 +3,8 @@ import { compare } from '../../../scripts/repo/changes.ts';
 import { write } from '../../../scripts/repo/digest.ts';
 import { convert, type Issue, readPin, shorten } from '../../../scripts/repo/from-issue.ts';
 import { codeBlock, plain, quote } from '../../../scripts/repo/github.ts';
-import { csv, geojson } from '../../../scripts/site/feed.ts';
+import { landing } from '../../../scripts/site/feed.ts';
+import type { Week } from '../../../src/lib/types.ts';
 import { place, placesFile } from './fakes.ts';
 
 describe('words from strangers', () => {
@@ -97,6 +98,7 @@ describe('an approved form', () => {
       title: 'Add Jefferson Market Library',
       notes: [],
       data: {
+        $schema: '../schema/spot.schema.json',
         name: 'Jefferson Market Library',
         kind: 'library',
         lat: 40.73461,
@@ -245,6 +247,15 @@ describe('the words for a refresh', () => {
     expect(compare(before, { ...before, generated: '2026-12-25T10:00:00Z' }).size).toBe('none');
   });
 
+  it('do not call a holiday that has passed news', () => {
+    const [xmas, later] = [structuredClone(before), structuredClone(before)];
+    const week = [[], [], [], [], [], [], []] as unknown as Week;
+    for (const row of xmas.places) row.hours = { week, dates: { '2026-12-25': [], '2027-01-01': [] } };
+    for (const row of later.places) row.hours = { week, dates: { '2027-01-01': [] } };
+    expect(compare(xmas, { ...later, generated: '2026-12-26T10:00:00Z' }).size).toBe('dates');
+    expect(compare(later, { ...xmas, generated: '2026-12-24T10:00:00Z' }).size).toBe('real');
+  });
+
   it('know a new date from news', () => {
     const checked = structuredClone(before);
     for (const row of checked.places) for (const source of row.sources) source.checked = '2026-12-25';
@@ -252,21 +263,15 @@ describe('the words for a refresh', () => {
   });
 });
 
-describe('the data feed', () => {
-  const file = placesFile('2026-12-25T10:00:00Z', [
-    place('a', { name: '=HYPERLINK("http://x")', find: 'Second floor, left' }),
-    place('b'),
-  ]);
+describe('the page of the data feed', () => {
+  const file = placesFile('2026-12-25T10:00:00Z', [place('a'), place('b'), place('c', { status: 'gone' })]);
 
-  it('is safe to open in a spreadsheet', () => {
-    const [head, first] = csv(file).split('\r\n');
-    expect(head?.startsWith('id,name,kind,lat,lon,borough,neighborhood')).toBe(true);
-    expect(first).toContain(`a,"'=HYPERLINK(""http://x"")",park,40.7536,-73.9832`);
-    expect(first).toContain('"Second floor, left"');
-  });
-
-  it('puts longitude first for maps', () => {
-    const { features } = JSON.parse(geojson(file)) as { features: { geometry: { coordinates: number[] } }[] };
-    expect(features[1]?.geometry.coordinates).toEqual([-73.9832, 40.7536]);
+  it('lists the files that are there, and counts the places that are', () => {
+    const page = landing(file, { 'places.json': 900_000, 'places.csv': 400_000 });
+    expect(page).toContain('<p>2 places. This list was made on December 25, 2026.</p>');
+    expect(page).toContain('href="places.json"');
+    expect(page).toContain('href="places.csv"');
+    expect(page).toContain('href="version.json"');
+    expect(page).not.toContain('places.geojson');
   });
 });

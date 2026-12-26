@@ -76,7 +76,7 @@ export function readPin(text: string): { lat: number; lon: number } | null {
 
 /** Whole sentences that fit, or whole words when even the first sentence is too long. */
 export function shorten(text: string, most: number): string {
-  const line = plain(text, 2000);
+  const line = plain(text.replace(/<[^<>]*>/g, ''), 2000);
   if (line.length <= most) return line;
   const start = line.slice(0, most);
   const sentence = Math.max(start.lastIndexOf('. '), start.lastIndexOf('! '), start.lastIndexOf('? '));
@@ -131,12 +131,15 @@ function add(issue: Issue, body: string, places: Place[], readable: HoursReader)
   if (source.url) {
     notes.push('If the link is the place\'s own page, change `"type": "other"` to `"type": "website"`.');
   }
+  // Some people put the pin where the address goes.
+  const address = shorten(form.where.replace(/-?\d{2}\.\d{3,}[\s,]*/g, ''), 120).replace(/^[\s,;]+|[\s,;]+$/g, '');
   const data = {
+    $schema: '../schema/spot.schema.json',
     name,
     kind: KINDS[form.kind],
     lat: pin?.lat,
     lon: pin?.lon,
-    ...(form.where && { address: shorten(form.where.replace(/-?\d{2}\.\d{3,}/g, ''), 120) }),
+    ...(/[a-z]/i.test(address) && { address }),
     ...(find && { find }),
     access: ACCESS[form.access],
     ...(hours && { hours }),
@@ -213,8 +216,15 @@ function fix(issue: Issue, body: string, places: Place[], readable: HoursReader)
   }
 
   const file = `data/fixes/${place.id}.json`;
-  const reason = shorten(form.details, 200);
-  const data = { reason, source: evidence(issue, form.proof || form.details), set };
+  // "closed" alone says too little in a file. Then the answer they picked says it.
+  const details = shorten(form.details, 200);
+  const reason = details.length < 12 ? [form.problem, details].filter(Boolean).join('. ') : details;
+  const data = {
+    $schema: '../schema/fix.schema.json',
+    reason,
+    source: evidence(issue, form.proof || form.details),
+    set,
+  };
   if (why) return { ok: false, why, file, data };
   const notes: string[] = [];
   if (form.problem === 'How to get in is wrong') notes.push(`Does \`"access": "${place.access}"\` still fit?`);

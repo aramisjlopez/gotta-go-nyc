@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import preact from '@preact/preset-vite';
 import { defineConfig, type Plugin } from 'vite';
+import { base } from './scripts/site/base.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8')) as { version: string };
 
@@ -20,8 +21,7 @@ function localApi(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  // A copy that lives in a folder: BASE_PATH=/gotta-go-nyc/ npm run build
-  base: process.env.BASE_PATH ?? '/',
+  base,
   plugins: [preact(), mode !== 'test' && localApi()],
   cacheDir: '.cache/vite',
   define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(version) },

@@ -3,7 +3,7 @@
  *
  * - a page for every place, neighborhood and borough, the 404 page, the sitemap,
  * - `/app/`, the bare page the offline worker keeps, and the worker itself,
- * - the open data in the formats that maps and spreadsheets read, `/data/version.json` and `/data/ids.json`,
+ * - `/data/version.json` and `/data/ids.json`, two short answers about the list,
  * - the hash of the one inline script in the security headers.
  */
 import { createHash } from 'node:crypto';
@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkPlaces } from '../../src/lib/validate.ts';
-import { csv, geojson } from './feed.ts';
+import { base } from './base.ts';
 import { esc, fillApp, html, squeeze, withHead, withoutApp } from './html.ts';
 import { home, pages, SITE } from './pages.ts';
 import { buildWorker } from './worker.ts';
@@ -19,7 +19,6 @@ import { buildWorker } from './worker.ts';
 const started = performance.now();
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dist = join(root, 'dist');
-const base = process.env.BASE_PATH ?? '/';
 
 const read = (path: string) => readFileSync(join(dist, path), 'utf8');
 function write(path: string, text: string): void {
@@ -92,8 +91,6 @@ write(
 
 // A few bytes that say whether there is anything new, so phones don't download the list to find out.
 write('data/version.json', JSON.stringify({ generated: file.generated, places: file.places.length }));
-write('data/places.geojson', geojson(file));
-write('data/places.csv', csv(file));
 // The reports API takes reports for these and nothing else.
 write('data/ids.json', JSON.stringify(file.places.filter(({ status }) => status !== 'gone').map(({ id }) => id)));
 

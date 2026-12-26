@@ -14,7 +14,7 @@ npm run build
 `dist/` is the whole site. Put it anywhere that serves files. If it lives in a folder, say so when you build:
 
 ```sh
-BASE_PATH=/gotta-go-nyc/ npm run build
+BASE_PATH=gotta-go-nyc npm run build
 ```
 
 There is no server behind it. Reports lead to the GitHub form instead.

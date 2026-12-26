@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { geography } from './worker.ts';
 
 const dist = fileURLToPath(new URL('../../dist', import.meta.url));
 
@@ -43,7 +44,15 @@ export function budget(folder: string): Line[] {
       what: 'Search and geography',
       why: 'kept on the phone for searching with no signal',
       limit: 110,
-      files: ['data/search.json', 'data/land.json'],
+      files: geography(folder)
+        .filter((name) => name !== 'streets.json')
+        .map((name) => `data/${name}`),
+    },
+    {
+      what: 'The streets',
+      why: 'for exact walking times: loaded in the background, once',
+      limit: 210,
+      files: ['data/streets.json'],
     },
     {
       what: 'The map, code',

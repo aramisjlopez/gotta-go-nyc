@@ -48,7 +48,15 @@ const line = (week: Week | undefined) =>
 
 const hours = (value: Hours | null) => line(value?.week);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const timetable = (value: Hours | null) => value && { ...value, text: undefined };
+/** The hours without the source's own words, and without the special days that have passed. Those drop out by themselves. */
+const timetable = (value: Hours | null, today: string) =>
+  value && {
+    ...value,
+    text: undefined,
+    dates: Object.entries(value.dates ?? {})
+      .filter(([day]) => day >= today)
+      .sort(([a], [b]) => (a < b ? -1 : 1)),
+  };
 
 function meters(a: Place, b: Place): number {
   return Math.hypot((b.lon - a.lon) * 84_390, (b.lat - a.lat) * 111_050);
@@ -61,6 +69,7 @@ export function compare(before: PlacesFile, after: PlacesFile, most = 40): Chang
   const now = new Map(after.places.map((place) => [place.id, place]));
   const added = after.places.filter(({ id }) => !old.has(id));
   const removed = before.places.filter(({ id }) => !now.has(id));
+  const today = after.generated.slice(0, 10);
   const status: string[] = [];
   const times: string[] = [];
   const details: string[] = [];
@@ -71,7 +80,7 @@ export function compare(before: PlacesFile, after: PlacesFile, most = 40): Chang
     if (was.status !== place.status) {
       status.push(`${place.name}: ${STATUS[place.status]}${place.statusNote ? `. ${place.statusNote}` : ''}`);
     }
-    if (!same(timetable(was.hours), timetable(place.hours))) {
+    if (!same(timetable(was.hours, today), timetable(place.hours, today))) {
       const [a, b] = [hours(was.hours), hours(place.hours)];
       times.push(a === b ? `${place.name}: dates or seasons` : `${place.name}: ${a} → ${b}`);
     }

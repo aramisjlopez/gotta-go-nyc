@@ -1,87 +1,35 @@
 /**
- * The open data, in the formats other people's tools read.
+ * The open data feed that GitHub Pages serves: the files the data build wrote, a tiny `version.json`, and a page that says
+ * what they are.
  *
- *   node scripts/site/feed.ts [folder]    writes the data feed that GitHub Pages serves (default: feed/)
+ *   node scripts/site/feed.ts [folder]    default: feed/
  *
  * Phones that have the app look here for a newer list. So a fix that was merged a minute ago reaches people even when the
  * site itself has not been deployed again.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Place, PlacesFile } from '../../src/lib/types.ts';
+import type { PlacesFile } from '../../src/lib/types.ts';
 import { checkPlaces } from '../../src/lib/validate.ts';
 import { html } from './html.ts';
 import * as words from './words.ts';
 
-export function geojson(file: PlacesFile): string {
-  return JSON.stringify({
-    type: 'FeatureCollection',
-    generated: file.generated,
-    license: 'https://opendatacommons.org/licenses/odbl/1-0/',
-    features: file.places.map(({ lat, lon, ...properties }) => ({
-      type: 'Feature',
-      id: properties.id,
-      geometry: { type: 'Point', coordinates: [lon, lat] },
-      properties,
-    })),
-  });
-}
+/** In the order the page shows them. */
+const FILES = [
+  { name: 'places.json', what: 'Everything we know, in the shape the app uses' },
+  { name: 'places.geojson', what: 'The same, for maps' },
+  { name: 'places.csv', what: 'The same, for spreadsheets' },
+];
 
-const COLUMNS: Record<string, (place: Place) => string | number | undefined> = {
-  id: ({ id }) => id,
-  name: ({ name }) => name,
-  kind: ({ kind }) => kind,
-  lat: ({ lat }) => lat,
-  lon: ({ lon }) => lon,
-  borough: ({ borough }) => borough,
-  neighborhood: ({ hood }) => hood,
-  address: ({ address }) => address,
-  find: ({ find }) => find,
-  access: ({ access }) => access,
-  access_note: ({ accessNote }) => accessNote,
-  status: ({ status }) => status,
-  status_note: ({ statusNote }) => statusNote,
-  hours: ({ hours }) =>
-    hours
-      ? words
-          .week(hours.week)
-          .map(({ days, text }) => `${days}: ${text}`)
-          .join('; ')
-      : undefined,
-  step_free: ({ stepFree }) => stepFree ?? undefined,
-  changing_table: ({ changing }) => changing ?? undefined,
-  gender: ({ gender }) => gender ?? undefined,
-  trust: ({ trust }) => trust,
-  sources: ({ sources }) => sources.map(({ id }) => id).join(' '),
-  checked: ({ sources }) =>
-    sources
-      .map(({ checked }) => checked)
-      .sort()
-      .at(-1),
-  updated: ({ updated }) => updated,
-};
-
-/** Spreadsheets run a cell that starts with one of these as a formula. A place name never gets to do that. */
-function cell(value: string | number | undefined): string {
-  if (value === undefined) return '';
-  if (typeof value === 'number') return String(value);
-  const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
-
-export function csv(file: PlacesFile): string {
-  const rows = file.places.map((place) => Object.values(COLUMNS).map((read) => cell(read(place))));
-  return `${[Object.keys(COLUMNS), ...rows].map((row) => row.join(',')).join('\r\n')}\r\n`;
-}
-
-function landing(file: PlacesFile): string {
-  const size = (text: string) => `${Math.round(Buffer.byteLength(text) / 1024)} KB`;
+export function landing(file: PlacesFile, sizes: Record<string, number>): string {
   const count = file.places.filter(({ status }) => status !== 'gone').length;
   const files = [
-    { name: 'places.json', what: 'Everything we know, in the shape the app uses', size: size(JSON.stringify(file)) },
-    { name: 'places.geojson', what: 'The same, for maps', size: size(geojson(file)) },
-    { name: 'places.csv', what: 'The main facts, for spreadsheets', size: size(csv(file)) },
+    ...FILES.filter(({ name }) => sizes[name]).map(({ name, what }) => ({
+      name,
+      what,
+      size: `${Math.round((sizes[name] ?? 0) / 1024).toLocaleString('en-US')} KB`,
+    })),
     { name: 'version.json', what: 'When the list was made. Look here first, it is tiny', size: '1 KB' },
   ];
   return `<!doctype html>\n${html`<html lang="en">
@@ -124,11 +72,17 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const folder = resolve(process.argv[2] ?? 'feed');
   mkdirSync(folder, { recursive: true });
-  const write = (name: string, text: string) => writeFileSync(join(folder, name), text);
-  write('places.json', source);
-  write('places.geojson', geojson(file));
-  write('places.csv', csv(file));
-  write('version.json', JSON.stringify({ generated: file.generated, places: file.places.length }));
-  write('index.html', landing(file));
+  const sizes: Record<string, number> = {};
+  for (const { name } of FILES) {
+    const from = fileURLToPath(new URL(`../../public/data/${name}`, import.meta.url));
+    if (!existsSync(from)) continue;
+    copyFileSync(from, join(folder, name));
+    sizes[name] = statSync(from).size;
+  }
+  writeFileSync(
+    join(folder, 'version.json'),
+    JSON.stringify({ generated: file.generated, places: file.places.length }),
+  );
+  writeFileSync(join(folder, 'index.html'), landing(file, sizes));
   console.log(`${file.places.length} places in ${folder}`);
 }

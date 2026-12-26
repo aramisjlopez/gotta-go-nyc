@@ -24,10 +24,21 @@ function walk(folder: string): string[] {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
+/** The files in `/data/` that are part of the app and not the list: they change when we release, not every day. */
+export function geography(dist: string): string[] {
+  const list = new Set(['places.json', 'version.json', 'ids.json']);
+  const folder = join(dist, 'data');
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .filter((name) => name.endsWith('.json') && !list.has(name))
+    .sort();
+}
+
 /**
  * What the app needs with no signal.
  *
- * Core is what the page itself loads, and the geography that search and walking times use. Extra is the map and the rest.
+ * Core is what the page itself loads, and the geography that search and the simple map can't do without. Extra is the full
+ * map, the streets for exact walking times, and the rest.
  * `places.json` is in neither: it changes every day, and it must not make people download a "new version" every day.
  */
 export function appFiles(dist: string, base: string): AppFiles {
@@ -49,9 +60,8 @@ export function appFiles(dist: string, base: string): AppFiles {
     const needed = onPage.has(url(file)) || /[\\/]pages-[^\\/]+\.css$/.test(file);
     take(needed ? core : extra, file);
   }
-  for (const name of ['search.json', 'land.json']) {
-    const file = join(dist, 'data', name);
-    if (existsSync(file)) take(core, file);
+  for (const name of geography(dist)) {
+    take(name === 'search.json' || name === 'land.json' ? core : extra, join(dist, 'data', name));
   }
   for (const folder of ['map', 'brand']) for (const file of walk(join(dist, folder)).sort()) take(extra, file);
 

@@ -10,8 +10,8 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
 import { answer } from './api.ts';
+import { base } from './base.ts';
 
-const base = process.env.BASE_PATH ?? '/';
 const flag = (name: string, fallback: string) => {
   const at = process.argv.indexOf(`--${name}`);
   return (at > 0 && process.argv[at + 1]) || fallback;
