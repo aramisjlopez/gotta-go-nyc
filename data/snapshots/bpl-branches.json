@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-25",
+  "checked": "2026-12-28",
   "closed": [
     "2026-12-24",
     "2026-12-25",
@@ -174,7 +174,7 @@
       "address": "790 Bushwick Ave. at DeKalb Ave. Brooklyn, NY 11221",
       "branchid": "35",
       "path": "https://www.bklynlibrary.org/locations/dekalb",
-      "status": "0"
+      "status": "1"
     },
     {
       "title": "Dyker Library",
@@ -258,7 +258,7 @@
       "address": "1664 W. 13th St. Brooklyn, NY 11223",
       "branchid": "42",
       "path": "https://www.bklynlibrary.org/locations/highlawn",
-      "status": "0"
+      "status": "4"
     },
     {
       "title": "Homecrest Library",
